@@ -47,6 +47,20 @@ C:\Users\11053\AppData\Local\Programs\Python\Python313\python.exe src\env_check.
 python tools/install_wheels.py <包名> [...]
 ```
 
+## 远程仓库
+
+- 地址：<https://github.com/yae0627/Funding-forecast>（public）
+- 本目录已 `git init`，是独立仓库（外层 `C:\Users\11053` 那个仓库与本项目无关）
+- 日常同步（本机 Git 的 schannel 与 credential helper 在沙箱里不可用，脚本已绕过）：
+
+```powershell
+powershell tools\gh_push.ps1                        # 只推送
+powershell tools\gh_push.ps1 -Message "阶段1：..."    # 提交 + 推送
+```
+
+不入库的内容（见 `.gitignore`）：`data/`（151 MB 赛题数据）、`docs/` 下的课程 PDF/Word、
+`.pylibs/`、`buildtmp/`。需要这些文件时从本地或课程平台获取。
+
 ## 全程约定
 
 - 金额单位统一为**分**（1 万元 = 1e6 分）；计算用分，讲人话时换算成万元。
