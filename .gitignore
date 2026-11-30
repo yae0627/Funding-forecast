@@ -1,0 +1,19 @@
+# ---- 依赖与缓存（体积大，可重建）----
+.pylibs/
+buildtmp/
+.tmp/
+__pycache__/
+*.pyc
+
+# ---- 数据：151MB+，且属赛题数据，不进 Git ----
+data/
+
+# ---- 课程原始材料：PDF/Word/zip 保持本地，避免公开分发 ----
+docs/*.pdf
+docs/*.docx
+docs/*.zip
+
+# ---- 编辑器 / 系统文件 ----
+.vscode/
+.DS_Store
+Thumbs.db
