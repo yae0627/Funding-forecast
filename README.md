@@ -35,7 +35,10 @@ ML_exp/
 │  └─ analysis/                   阶段 1：数据分析与绘图
 │     ├─ common.py                日级表加载（带缓存）+ 出图工具
 │     ├─ plot_weekday_month.py    图 1：星期几 × 月份热力图
-│     └─ plot_event_windows.py    图 2：节假日事件窗口
+│     ├─ plot_event_windows.py    图 2：节假日事件窗口
+│     ├─ plot_month_position.py   图 3：月内位置（月初/月末）
+│     ├─ plot_anomaly_distribution.py  图 4：分布与异常日
+│     └─ plot_structure.py        图 5：规模 / 人均 / 净流入 / 集中度
 ├─ tools/                         wheel 安装器、推送脚本
 ├─ requirements.txt               实测版本清单
 ├─ .pylibs/                       额外依赖（scipy / scikit-learn / lightgbm …）
@@ -59,12 +62,16 @@ python tools/install_wheels.py <包名> [...]
 ## 阶段 1：数据分析
 
 ```powershell
-C:\Users\11053\AppData\Local\Programs\Python\Python313\python.exe src\analysis\plot_weekday_month.py
-C:\Users\11053\AppData\Local\Programs\Python\Python313\python.exe src\analysis\plot_event_windows.py
+$py = "C:\Users\11053\AppData\Local\Programs\Python\Python313\python.exe"
+& $py src\analysis\plot_weekday_month.py
+& $py src\analysis\plot_event_windows.py
+& $py src\analysis\plot_month_position.py
+& $py src\analysis\plot_anomaly_distribution.py
+& $py src\analysis\plot_structure.py
 ```
 
-→ `reports/figures/fig_weekday_month.png`、`reports/figures/fig_event_windows.png`，
-结论与特征假设写在 [`docs/work_log/阶段1_数据分析.md`](docs/work_log/阶段1_数据分析.md)。
+→ `reports/figures/` 五张图；结论、特征清单与基线公式写在
+[`docs/work_log/阶段1_数据分析.md`](docs/work_log/阶段1_数据分析.md)（§9）。
 
 ## 远程仓库
 
