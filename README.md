@@ -3,34 +3,43 @@
 天池练习赛「资金流入流出预测」：用余额宝 2013-07-01 ~ 2014-08-31 的用户申赎流水，
 预测 2014-09-01 ~ 2014-09-30 每天全平台的**申购总额**与**赎回总额**（30 行）。
 
-> **当前进度：阶段 0（环境准备）完成。**
-> 阶段 1 及以后逐步推进，每一步先讨论清楚再写代码，不提前产出后面的内容。
+> **当前进度：阶段 1（数据分析）进行中。**
+> 已完成字段理解与两张关键图（周内形状稳定性、节假日事件窗口），
+> 记录见 [`docs/work_log/阶段1_数据分析.md`](docs/work_log/阶段1_数据分析.md)。
 
-## 任务全景（六个阶段）
+## 任务全景
 
 | 阶段 | 要解决的问题 | 产出 |
 |---|---|---|
-| **0 环境准备** | 跑得起来：解释器、依赖、数据可读、输出可写 | `src/env_check.py` 自检通过 |
-| 1 数据理解 | 四张表各是什么、字段什么含义、哪些字段值得用 | 字段取舍清单 + 日级目标表 |
-| 2 探索分析 | 趋势/周内/月初月末/节假日/异常点长什么样 | 结论清单 → 特征假设 |
-| 3 特征工程 | 日历、滞后、滚动、节假日、外部变量特征 | 训练/验证特征矩阵 |
-| 4 模型与验证 | 基线 vs 机器学习模型，谁更稳 | 2014-08 验证误差对比 |
-| 5 30 天预测 | 递推还是直接多步，如何生成提交文件 | `submission.csv` + 自检 |
-| 6 报告复盘 | 把过程写成课程报告 | `docs/report/` |
+| **0 环境准备** ✅ | 跑得起来：解释器、依赖、数据可读、输出可写 | `src/env_check.py` 自检通过 |
+| **1 数据分析** 🔄 | 字段哪些有用；周内/节假日/趋势/异常长什么样 | 结论 + 图 + 特征假设（work_log） |
+| 2 特征工程 | 把结论落成日历、滞后、滚动、事件特征 | 训练/验证特征矩阵 |
+| 3 模型与验证 | 基线 vs 机器学习模型，谁更稳 | 2014-08 验证误差对比 |
+| 4 30 天预测 | 递推还是直接多步，如何生成提交文件 | `submission.csv` + 自检 |
+| 5 报告复盘 | 把过程写成课程报告 | `docs/report/` |
 
-## 目录（当前只有环境准备相关）
+## 目录
 
 ```
 ML_exp/
-├─ data/Purchase Redemption Data/   原始五份 csv（只读，不改动）
-├─ docs/                            课程材料（指导书、课上讲解、注册指南、报告模板 zip）
+├─ data/
+│  ├─ Purchase Redemption Data/   原始五份 csv（只读，不改动）
+│  └─ processed/daily.csv         日级聚合表（427 行，脚本自动生成）
+├─ docs/
+│  ├─ 课程材料（指导书、课上讲解、注册指南、报告模板 zip）
+│  └─ work_log/                   每个阶段的工作日志
+├─ reports/figures/               阶段 1 的两张关键图
 ├─ src/
-│  ├─ _env.py                       路径常量 + .pylibs 注入 + 中文字体
-│  └─ env_check.py                  阶段 0 自检脚本
-├─ tools/install_wheels.py          pip 不可用时的 wheel 安装器
-├─ requirements.txt                 实测版本清单
-├─ .pylibs/                         额外依赖（scipy / scikit-learn / lightgbm …）
-└─ buildtmp/                        缓存与临时文件（不入库）
+│  ├─ _env.py                     路径常量 + .pylibs 注入 + 中文字体
+│  ├─ env_check.py                阶段 0 自检
+│  └─ analysis/                   阶段 1：数据分析与绘图
+│     ├─ common.py                日级表加载（带缓存）+ 出图工具
+│     ├─ plot_weekday_month.py    图 1：星期几 × 月份热力图
+│     └─ plot_event_windows.py    图 2：节假日事件窗口
+├─ tools/                         wheel 安装器、推送脚本
+├─ requirements.txt               实测版本清单
+├─ .pylibs/                       额外依赖（scipy / scikit-learn / lightgbm …）
+└─ buildtmp/                      缓存与临时文件（不入库）
 ```
 
 ## 环境与自检
@@ -46,6 +55,16 @@ C:\Users\11053\AppData\Local\Programs\Python\Python313\python.exe src\env_check.
 ```powershell
 python tools/install_wheels.py <包名> [...]
 ```
+
+## 阶段 1：数据分析
+
+```powershell
+C:\Users\11053\AppData\Local\Programs\Python\Python313\python.exe src\analysis\plot_weekday_month.py
+C:\Users\11053\AppData\Local\Programs\Python\Python313\python.exe src\analysis\plot_event_windows.py
+```
+
+→ `reports/figures/fig_weekday_month.png`、`reports/figures/fig_event_windows.png`，
+结论与特征假设写在 [`docs/work_log/阶段1_数据分析.md`](docs/work_log/阶段1_数据分析.md)。
 
 ## 远程仓库
 
