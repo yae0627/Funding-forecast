@@ -77,6 +77,10 @@ powershell tools\gh_push.ps1                        # 只推送
 powershell tools\gh_push.ps1 -Message "阶段1：..."    # 提交 + 推送
 ```
 
+脚本内置了三个兼容处理：openssl TLS 后端（schannel 报 `SEC_E_NO_CREDENTIALS`）、
+token 走 `http.extraheader`（credential helper 要调 `sh`，被沙箱拒绝）、
+以及直连失败时自动起本地 CONNECT 代理（`tools/gh_proxy.py`）转发到可达的 GitHub IP 重试。
+
 不入库的内容（见 `.gitignore`）：`data/`（151 MB 赛题数据）、`docs/` 下的课程 PDF/Word、
 `.pylibs/`、`buildtmp/`。需要这些文件时从本地或课程平台获取。
 

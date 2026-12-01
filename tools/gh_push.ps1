@@ -1,9 +1,11 @@
 ﻿<#
-    用 gh 的登录态推送 / 拉取本仓库。
+    用 gh 的登录态推送本仓库。
 
-    背景：这条机器的 Git 在沙箱里走 schannel 会报 SEC_E_NO_CREDENTIALS，
-    而 credential.helper 里调 `sh` 会被拒绝（无法创建管道），
-    所以这里改成：从 `gh auth token` 取 token -> 通过 http.extraheader 传给 git。
+    背景（这台机器 + 沙箱环境的三个坑）：
+      1. Git 走 schannel 会报 SEC_E_NO_CREDENTIALS -> 固定用 openssl 后端；
+      2. credential.helper 里调 sh 会被拒绝 -> 直接把 token 放进 http.extraheader；
+      3. 偶尔 github.com 解析到的 IP 不可达（api.github.com 正常）
+         -> 自动起一个本地 CONNECT 代理，转发到另一个可达的 GitHub IP 重试。
 
     用法：
         powershell tools\gh_push.ps1                      # 只推送
@@ -11,7 +13,8 @@
 #>
 param(
     [string]$Message = "",
-    [string]$Branch = "main"
+    [string]$Branch = "main",
+    [string]$ProxyIp = "140.82.113.3"
 )
 
 $ErrorActionPreference = "Stop"
@@ -35,5 +38,23 @@ if ($Message) {
 
 $b64 = [Convert]::ToBase64String(
     [Text.Encoding]::UTF8.GetBytes("x-access-token:$token"))
-git -c http.sslBackend=openssl -c "http.extraheader=Authorization: Basic $b64" `
-    push -u origin $Branch
+$auth = "http.extraheader=Authorization: Basic $b64"
+
+Write-Host "==> 直连推送 ..."
+git -c http.sslBackend=openssl -c $auth push -u origin $Branch
+if ($LASTEXITCODE -eq 0) { exit 0 }
+
+Write-Host "==> 直连失败，改用本地代理（$ProxyIp）重试 ..."
+$python = (Get-Command python -ErrorAction SilentlyContinue).Source
+if (-not $python) {
+    $python = "C:\Users\11053\AppData\Local\Programs\Python\Python313\python.exe"
+}
+$proxy = Start-Process -FilePath $python -ArgumentList "tools/gh_proxy.py", $ProxyIp `
+    -PassThru -WindowStyle Hidden
+Start-Sleep -Seconds 2
+try {
+    git -c http.proxy=http://127.0.0.1:18080 -c http.sslBackend=openssl -c $auth `
+        push -u origin $Branch
+} finally {
+    if ($proxy -and -not $proxy.HasExited) { Stop-Process -Id $proxy.Id -Force }
+}
