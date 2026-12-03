@@ -102,6 +102,15 @@ def asof_dates(dates: pd.DatetimeIndex, mode: str) -> pd.Series:
     if mode == "window":
         month_start = dates.to_period("M").to_timestamp()
         return pd.Series(month_start - pd.Timedelta(days=1), index=dates)
+    if mode == "midmonth":
+        # 1~15 日：上月末快照；16 日~月末：当月 15 日快照
+        # 注意：9 月没有 9/15 的真实数据，所以这个模式**只能用于离线诊断**，
+        # 生成的表会把 test 行丢掉（见 build()）。
+        month_start = dates.to_period("M").to_timestamp()
+        prev_end = month_start - pd.Timedelta(days=1)
+        mid = month_start + pd.Timedelta(days=14)
+        asof = np.where(dates.day <= 15, prev_end, mid)
+        return pd.Series(pd.to_datetime(asof), index=dates)
     raise ValueError(mode)
 
 
@@ -162,6 +171,14 @@ def build(daily: pd.DataFrame, mode: str) -> pd.DataFrame:
     need = ["p_lvl28", "r_lvl28"]
     dropped = int(df[need].isna().any(axis=1).sum())
     df = df.dropna(subset=need).reset_index(drop=True)
+
+    # midmonth 模式只能做离线诊断：9 月没有 9/15 的真实数据，
+    # 给 test 行算出来的"9/15 快照"其实是 8/31 的数据，口径失真，直接丢掉。
+    if mode == "midmonth":
+        n_test = int((df.split == "test").sum())
+        df = df[df.split != "test"].reset_index(drop=True)
+        print(f"  [{mode}] 诊断模式：丢弃 {n_test} 行 test（9 月无 9/15 数据）")
+
     print(f"[{mode}] 行数 {len(df)}（丢弃历史不足 {dropped} 行）"
           f" | train {int((df.split == 'train').sum())}"
           f" | valid {int((df.split == 'valid').sum())}"
@@ -181,7 +198,7 @@ FEATURE_ORDER = [
 
 def main() -> None:
     daily = load_daily()
-    for mode in ("window", "dayahead"):
+    for mode in ("window", "dayahead", "midmonth"):
         df = build(daily, mode)
         out = _env.PROCESSED / f"features_{mode}.csv"
         df[FEATURE_ORDER].to_csv(out, index=False, encoding="utf-8")
