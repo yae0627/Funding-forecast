@@ -102,7 +102,7 @@ $py = "C:\Users\11053\AppData\Local\Programs\Python\Python313\python.exe"
 
 → `submission/tc_comp_predict_table.csv`（`report_date,purchase,redeem`，整数分）、
 `reports/submission_check.json`、`reports/figures/fig_submission.png`。
-策略：申购自刷新两段式、赎回单段；已知问题与修正建议见
+策略：申购自刷新两段式、赎回单段；再叠加中秋/国庆尾的结构修正（见 [问题诊断](docs/work_log/阶段4_问题诊断.md)）。原始版本保留为 `tc_comp_predict_table_raw.csv`。已知问题与修正建议见
 [`docs/work_log/阶段4_提交.md`](docs/work_log/阶段4_提交.md)。
 
 ## 远程仓库

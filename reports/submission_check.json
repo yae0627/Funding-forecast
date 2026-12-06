@@ -12,18 +12,38 @@
     "three_fields_each_line": true
   },
   "summary": {
-    "purchase_total_wan": 7435.997596,
-    "redeem_total_wan": 9712.477705,
-    "purchase_mean_wan": 247.86658653333333,
-    "redeem_mean_wan": 323.74925683333333,
+    "purchase_total_wan": 7164.007093,
+    "redeem_total_wan": 9446.660951,
+    "purchase_mean_wan": 238.80023643333334,
+    "redeem_mean_wan": 314.8886983666667,
     "aug_purchase_mean_wan": 255.52752787096776,
     "aug_redeem_mean_wan": 250.66513487096773,
-    "purchase_vs_aug": -0.029980884648572736,
-    "redeem_vs_aug": 0.29156077888528986
+    "raw_purchase_mean_wan": 247.86658653333333,
+    "raw_redeem_mean_wan": 323.74925683333333,
+    "purchase_vs_aug": -0.06546179809668529,
+    "redeem_vs_aug": 0.25621259027011734
   },
   "strategy": {
     "purchase": "self-refresh (window 1-15, midmonth 16-30)",
     "redeem": "window single-stage"
+  },
+  "calendar_adjustments": {
+    "20140906": {
+      "purchase": 0.9,
+      "redeem": 1.0
+    },
+    "20140907": {
+      "purchase": 0.9,
+      "redeem": 0.95
+    },
+    "20140908": {
+      "purchase": 0.5,
+      "redeem": 0.55
+    },
+    "20140930": {
+      "purchase": 0.7,
+      "redeem": 0.8
+    }
   },
   "head": [
     {
@@ -55,8 +75,8 @@
     },
     {
       "report_date": 20140930,
-      "purchase": 264820211,
-      "redeem": 393709110
+      "purchase": 185374148,
+      "redeem": 314967288
     }
   ]
 }

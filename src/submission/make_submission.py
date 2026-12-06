@@ -105,14 +105,31 @@ def main() -> None:
     m_mid = fit(dm, "purchase", tr_m)
     pred_p_h2 = predict(d2, m_mid, "purchase", d2.index)
 
-    # ---------- 汇总 ----------
+    # ---------- 汇总（模型原始输出） ----------
     purchase = np.concatenate([pred_month["purchase"][h1_mask], pred_p_h2])
     redeem = pred_month["redeem"]
-    sub = pd.DataFrame({
+    raw = pd.DataFrame({
         "report_date": test_dates.dt.strftime("%Y%m%d").astype(int).to_numpy(),
-        "purchase": np.rint(np.clip(purchase, 0, None)).astype("int64"),
-        "redeem": np.rint(np.clip(redeem, 0, None)).astype("int64"),
+        "purchase": np.clip(purchase, 0, None),
+        "redeem": np.clip(redeem, 0, None),
     })
+
+    # ---------- 结构修正（阶段 4 问题诊断 §综合，方案 B 的一半） ----------
+    # 只有两类"证据相对干净"的调整：中秋 9/6~9/8、国庆尾 9/30。
+    # 赎回不做常数校正（滚动回测证明偏差不稳定）。
+    ADJUST = {
+        "20140906": (0.90, 1.00),   # 中秋 第1天（周六，本就低）
+        "20140907": (0.90, 0.95),   # 中秋 第2天（周日）
+        "20140908": (0.50, 0.55),   # 中秋当天（周一，工作日节中约 0.4~0.6）
+        "20140930": (0.70, 0.80),   # 国庆前最后一天（2013 申购 0.29、赎回 0.66，取保守值）
+    }
+    sub = raw.copy()
+    for d, (fp, fr) in ADJUST.items():
+        m = sub.report_date == int(d)
+        sub.loc[m, "purchase"] = sub.loc[m, "purchase"] * fp
+        sub.loc[m, "redeem"] = sub.loc[m, "redeem"] * fr
+    sub[["purchase", "redeem"]] = sub[["purchase", "redeem"]].round().astype("int64")
+    raw[["purchase", "redeem"]] = raw[["purchase", "redeem"]].round().astype("int64")
 
     # ---------- 自检 ----------
     checks = {}
@@ -139,23 +156,27 @@ def main() -> None:
         "redeem_mean_wan": float(sub.redeem.mean() / 1e6),
         "aug_purchase_mean_wan": float(aug.purchase.mean() / 1e6),
         "aug_redeem_mean_wan": float(aug.redeem.mean() / 1e6),
+        "raw_purchase_mean_wan": float(raw.purchase.mean() / 1e6),
+        "raw_redeem_mean_wan": float(raw.redeem.mean() / 1e6),
     }
     summary["purchase_vs_aug"] = summary["purchase_mean_wan"] / summary["aug_purchase_mean_wan"] - 1
     summary["redeem_vs_aug"] = summary["redeem_mean_wan"] / summary["aug_redeem_mean_wan"] - 1
 
     SUB_DIR.mkdir(exist_ok=True)
     out_csv = SUB_DIR / "tc_comp_predict_table.csv"
+    raw_csv = SUB_DIR / "tc_comp_predict_table_raw.csv"
     # 官方样例 comp_predict_table.csv **没有表头**，第一行就是数据；必须一致，否则评测解析失败
     sub.to_csv(out_csv, index=False, header=False, encoding="utf-8")
+    raw.to_csv(raw_csv, index=False, header=False, encoding="utf-8")
 
     # ---- 文件级检查：直接读原始字节，确保和样例文件同格式 ----
-    raw = out_csv.read_bytes()
-    first_line = raw.split(b"\r\n")[0].decode("utf-8", "ignore")
+    content = out_csv.read_bytes()
+    first_line = content.split(b"\r\n")[0].decode("utf-8", "ignore")
     checks["no_header"] = bool(first_line[:1].isdigit())
-    checks["no_bom"] = not raw.startswith(b"\xef\xbb\xbf")
-    checks["line_count_30"] = len([ln for ln in raw.splitlines() if ln.strip()]) == 30
+    checks["no_bom"] = not content.startswith(b"\xef\xbb\xbf")
+    checks["line_count_30"] = len([ln for ln in content.splitlines() if ln.strip()]) == 30
     checks["three_fields_each_line"] = all(
-        ln.count(b",") == 2 for ln in raw.splitlines() if ln.strip())
+        ln.count(b",") == 2 for ln in content.splitlines() if ln.strip())
 
     print("=" * 72)
     print("提交文件自检")
@@ -163,16 +184,18 @@ def main() -> None:
     for k, v in checks.items():
         print(f"  [{'PASS' if v else 'FAIL'}] {k}")
     print(f"\n  文件：{out_csv}")
-    print(f"  申购合计 {summary['purchase_total_wan']:,.0f} 万元，"
-          f"日均 {summary['purchase_mean_wan']:.0f} 万元（8 月 {summary['aug_purchase_mean_wan']:.0f}）"
-          f" → {summary['purchase_vs_aug']:+.1%}")
-    print(f"  赎回合计 {summary['redeem_total_wan']:,.0f} 万元，"
-          f"日均 {summary['redeem_mean_wan']:.0f} 万元（8 月 {summary['aug_redeem_mean_wan']:.0f}）"
-          f" → {summary['redeem_vs_aug']:+.1%}")
+    print(f"  申购：修正后日均 {summary['purchase_mean_wan']:.0f} 万元"
+          f"（原始 {summary['raw_purchase_mean_wan']:.0f}），"
+          f"8 月 {summary['aug_purchase_mean_wan']:.0f} → {summary['purchase_vs_aug']:+.1%}")
+    print(f"  赎回：修正后日均 {summary['redeem_mean_wan']:.0f} 万元"
+          f"（原始 {summary['raw_redeem_mean_wan']:.0f}），"
+          f"8 月 {summary['aug_redeem_mean_wan']:.0f} → {summary['redeem_vs_aug']:+.1%}")
 
     report = {"checks": checks, "summary": summary,
               "strategy": {"purchase": "self-refresh (window 1-15, midmonth 16-30)",
                            "redeem": "window single-stage"},
+              "calendar_adjustments": {d: {"purchase": fp, "redeem": fr}
+                                       for d, (fp, fr) in ADJUST.items()},
               "head": sub.head(3).to_dict("records"),
               "tail": sub.tail(3).to_dict("records")}
     (_p := M._env.REPORTS / "submission_check.json").write_text(
@@ -185,17 +208,17 @@ def main() -> None:
     dates = pd.to_datetime(sub.report_date.astype(str))
     for ax, col, name, color in [(axes[0], "purchase", "申购", "#1f6fb2"),
                                  (axes[1], "redeem", "赎回", "#d1495b")]:
-        ax.plot(dates, sub[col] / 1e6, "-o", ms=3.5, lw=1.6, color=color)
-        ax.axhline(aug[col].mean() / 1e6, color="gray", ls="--", lw=1,
-                   label="8 月日均")
+        ax.plot(dates, raw[col] / 1e6, ":", lw=1.2, color="#999999", label="模型原始输出")
+        ax.plot(dates, sub[col] / 1e6, "-o", ms=3.5, lw=1.6, color=color, label="结构修正后")
+        ax.axhline(aug[col].mean() / 1e6, color="gray", ls="--", lw=1, label="8 月日均")
         ax.axvline(REFRESH, color="#2e7d32", ls=":", lw=1)
         ax.set_title(f"9 月{name}预测（万元/天）", fontsize=11)
         ax.grid(alpha=.25, ls=":")
-        ax.legend(fontsize=9)
+        ax.legend(fontsize=8)
         ax.tick_params(axis="x", rotation=45)
     axes[0].text(REFRESH, axes[0].get_ylim()[1] * .95, " 自刷新切换点", fontsize=8,
                  color="#2e7d32")
-    fig.suptitle("2014-09 提交预测：申购用自刷新、赎回用单段", fontsize=13, y=1.0)
+    fig.suptitle("2014-09 提交预测：自刷新 + 中秋/国庆尾结构修正", fontsize=13, y=1.0)
     fig.tight_layout()
     fig_path = M._env.FIGS / "fig_submission.png"
     fig.savefig(fig_path, dpi=130)
