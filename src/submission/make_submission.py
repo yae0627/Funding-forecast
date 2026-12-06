@@ -7,7 +7,8 @@
   - 赎回：**单段** —— 刷新对它无效（阶段 3 §6），直接用窗口模型预测整月。
 
 输出：
-  submission/submission.csv   竞赛格式：report_date,purchase,redeem（整数，单位分）
+  submission/tc_comp_predict_table.csv   竞赛格式：report_date,purchase,redeem
+                                         （逗号分隔，整数，单位分）
   reports/submission_check.json  自检结果与月度汇总
   reports/figures/fig_submission.png  9 月预测曲线
 
@@ -143,7 +144,7 @@ def main() -> None:
     summary["redeem_vs_aug"] = summary["redeem_mean_wan"] / summary["aug_redeem_mean_wan"] - 1
 
     SUB_DIR.mkdir(exist_ok=True)
-    out_csv = SUB_DIR / "submission.csv"
+    out_csv = SUB_DIR / "tc_comp_predict_table.csv"
     sub.to_csv(out_csv, index=False, encoding="utf-8")
 
     print("=" * 72)

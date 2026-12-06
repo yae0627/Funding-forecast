@@ -3,7 +3,7 @@
 天池练习赛「资金流入流出预测」：用余额宝 2013-07-01 ~ 2014-08-31 的用户申赎流水，
 预测 2014-09-01 ~ 2014-09-30 每天全平台的**申购总额**与**赎回总额**（30 行）。
 
-> **当前进度：阶段 4（提交）已生成 `submission/submission.csv`，8 月验证加权误差 0.223。**
+> **当前进度：阶段 4（提交）已生成 `submission/tc_comp_predict_table.csv`，8 月验证加权误差 0.223。**
 > 阶段 1 数据分析 → 阶段 2 特征 → 阶段 3 模型（v1~v7 共 7 组对照）→ 阶段 4 提交。
 > 提交前的已知问题（中秋未修正）见 [阶段4 日志](docs/work_log/阶段4_提交.md)。
 
@@ -15,7 +15,7 @@
 | **1 数据分析** ✅ | 字段哪些有用；周内/节假日/趋势/异常长什么样 | 五张图 + 特征清单 + 基线公式 |
 | **2 特征工程** ✅ | 把结论落成日历、水平、事件特征；防泄漏 | `features_window.csv` + 15 项检查 |
 | **3 模型与验证** ✅ | 基线 vs LightGBM；水平过期问题 | 8 月验证 0.354 → 0.223 |
-| **4 30 天预测** ✅ | 自刷新两段式 + 单段赎回 | `submission/submission.csv` + 自检 |
+| **4 30 天预测** ✅ | 自刷新两段式 + 单段赎回 | `submission/tc_comp_predict_table.csv` + 自检 |
 | 5 报告复盘 | 把过程写成课程报告 | `docs/report/` |
 
 ## 目录
@@ -100,7 +100,7 @@ $py = "C:\Users\11053\AppData\Local\Programs\Python\Python313\python.exe"
 & $py src\submission\make_submission.py
 ```
 
-→ `submission/submission.csv`（`report_date,purchase,redeem`，整数分）、
+→ `submission/tc_comp_predict_table.csv`（`report_date,purchase,redeem`，整数分）、
 `reports/submission_check.json`、`reports/figures/fig_submission.png`。
 策略：申购自刷新两段式、赎回单段；已知问题与修正建议见
 [`docs/work_log/阶段4_提交.md`](docs/work_log/阶段4_提交.md)。
