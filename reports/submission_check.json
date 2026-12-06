@@ -12,15 +12,15 @@
     "three_fields_each_line": true
   },
   "summary": {
-    "purchase_total_wan": 7164.007093,
+    "purchase_total_wan": 7522.207445,
     "redeem_total_wan": 9446.660951,
-    "purchase_mean_wan": 238.80023643333334,
+    "purchase_mean_wan": 250.74024816666665,
     "redeem_mean_wan": 314.8886983666667,
     "aug_purchase_mean_wan": 255.52752787096776,
     "aug_redeem_mean_wan": 250.66513487096773,
-    "raw_purchase_mean_wan": 247.86658653333333,
+    "raw_purchase_mean_wan": 260.2599158,
     "raw_redeem_mean_wan": 323.74925683333333,
-    "purchase_vs_aug": -0.06546179809668529,
+    "purchase_vs_aug": -0.01873488834720982,
     "redeem_vs_aug": 0.25621259027011734
   },
   "strategy": {
@@ -48,34 +48,34 @@
   "head": [
     {
       "report_date": 20140901,
-      "purchase": 304883925,
+      "purchase": 320128121,
       "redeem": 392108042
     },
     {
       "report_date": 20140902,
-      "purchase": 307637759,
+      "purchase": 323019647,
       "redeem": 366335021
     },
     {
       "report_date": 20140903,
-      "purchase": 294947402,
+      "purchase": 309694772,
       "redeem": 373305467
     }
   ],
   "tail": [
     {
       "report_date": 20140928,
-      "purchase": 170455664,
+      "purchase": 178978447,
       "redeem": 226565921
     },
     {
       "report_date": 20140929,
-      "purchase": 274135369,
+      "purchase": 287842138,
       "redeem": 416159042
     },
     {
       "report_date": 20140930,
-      "purchase": 185374148,
+      "purchase": 194642855,
       "redeem": 314967288
     }
   ]

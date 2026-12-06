@@ -105,9 +105,21 @@ def main() -> None:
     m_mid = fit(dm, "purchase", tr_m)
     pred_p_h2 = predict(d2, m_mid, "purchase", d2.index)
 
-    # ---------- 汇总（模型原始输出） ----------
+    # ---------- 合成整月预测 ----------
     purchase = np.concatenate([pred_month["purchase"][h1_mask], pred_p_h2])
     redeem = pred_month["redeem"]
+
+    # ---------- 趋势修正（滚动验证：仅申购、截断到 ±5%） ----------
+    # 依据：2014-05~08 四个滚动窗口，申购动量全为负、模型系统性偏高，
+    #       pred ×(1+α·mom) 把平均 MRPE 从 0.255 降到 0.214（α=1.5, 仅 GBM）。
+    #       但 2014-01/02（动量 > +0.25）该修正会放大误差，因此截断到 [0.95, 1.05]。
+    # 赎回：滚动验证里任何 α 都变差，不修正。
+    mom = float(dw.loc[test_idx[0], "p_mom7_28"])
+    trend_factor = float(np.clip(1 + 1.0 * mom, 0.95, 1.05))
+    purchase = purchase * trend_factor
+    print(f"  趋势修正：8/31 申购动量 {mom:+.3f} → 系数 {trend_factor:.3f}（截断 ±5%）")
+
+    # ---------- 汇总（模型原始输出） ----------
     raw = pd.DataFrame({
         "report_date": test_dates.dt.strftime("%Y%m%d").astype(int).to_numpy(),
         "purchase": np.clip(purchase, 0, None),
