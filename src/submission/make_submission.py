@@ -145,7 +145,17 @@ def main() -> None:
 
     SUB_DIR.mkdir(exist_ok=True)
     out_csv = SUB_DIR / "tc_comp_predict_table.csv"
-    sub.to_csv(out_csv, index=False, encoding="utf-8")
+    # 官方样例 comp_predict_table.csv **没有表头**，第一行就是数据；必须一致，否则评测解析失败
+    sub.to_csv(out_csv, index=False, header=False, encoding="utf-8")
+
+    # ---- 文件级检查：直接读原始字节，确保和样例文件同格式 ----
+    raw = out_csv.read_bytes()
+    first_line = raw.split(b"\r\n")[0].decode("utf-8", "ignore")
+    checks["no_header"] = bool(first_line[:1].isdigit())
+    checks["no_bom"] = not raw.startswith(b"\xef\xbb\xbf")
+    checks["line_count_30"] = len([ln for ln in raw.splitlines() if ln.strip()]) == 30
+    checks["three_fields_each_line"] = all(
+        ln.count(b",") == 2 for ln in raw.splitlines() if ln.strip())
 
     print("=" * 72)
     print("提交文件自检")

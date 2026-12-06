@@ -5,7 +5,11 @@
     "no_nan": true,
     "non_negative": true,
     "integer_dtype": true,
-    "magnitude_ok": true
+    "magnitude_ok": true,
+    "no_header": true,
+    "no_bom": true,
+    "line_count_30": true,
+    "three_fields_each_line": true
   },
   "summary": {
     "purchase_total_wan": 7435.997596,
