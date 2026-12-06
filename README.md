@@ -3,9 +3,9 @@
 天池练习赛「资金流入流出预测」：用余额宝 2013-07-01 ~ 2014-08-31 的用户申赎流水，
 预测 2014-09-01 ~ 2014-09-30 每天全平台的**申购总额**与**赎回总额**（30 行）。
 
-> **当前进度：阶段 2（特征工程）完成，下一步阶段 3（模型与验证）。**
-> 阶段 1：五张图 + 特征清单（[work_log/阶段1](docs/work_log/阶段1_数据分析.md)）
-> 阶段 2：特征表 + 泄漏检查（[work_log/阶段2](docs/work_log/阶段2_特征工程.md)、[spec](src/features/spec.md)）
+> **当前进度：阶段 4（提交）已生成 `submission/submission.csv`，8 月验证加权误差 0.223。**
+> 阶段 1 数据分析 → 阶段 2 特征 → 阶段 3 模型（v1~v7 共 7 组对照）→ 阶段 4 提交。
+> 提交前的已知问题（中秋未修正）见 [阶段4 日志](docs/work_log/阶段4_提交.md)。
 
 ## 任务全景
 
@@ -14,8 +14,8 @@
 | **0 环境准备** ✅ | 跑得起来：解释器、依赖、数据可读、输出可写 | `src/env_check.py` 自检通过 |
 | **1 数据分析** ✅ | 字段哪些有用；周内/节假日/趋势/异常长什么样 | 五张图 + 特征清单 + 基线公式 |
 | **2 特征工程** ✅ | 把结论落成日历、水平、事件特征；防泄漏 | `features_window.csv` + 15 项检查 |
-| 3 模型与验证 | 基线 vs 机器学习模型，谁更稳 | 2014-08 验证误差对比 |
-| 4 30 天预测 | 递推还是直接多步，如何生成提交文件 | `submission.csv` + 自检 |
+| **3 模型与验证** ✅ | 基线 vs LightGBM；水平过期问题 | 8 月验证 0.354 → 0.223 |
+| **4 30 天预测** ✅ | 自刷新两段式 + 单段赎回 | `submission/submission.csv` + 自检 |
 | 5 报告复盘 | 把过程写成课程报告 | `docs/report/` |
 
 ## 目录
@@ -24,25 +24,19 @@
 ML_exp/
 ├─ data/
 │  ├─ Purchase Redemption Data/   原始五份 csv（只读，不改动）
-│  └─ processed/                  daily.csv（日级表）、features_window.csv（特征表）
+│  └─ processed/                  daily.csv、features_*.csv（脚本生成）
 ├─ docs/
 │  ├─ 课程材料（指导书、课上讲解、注册指南、报告模板 zip）
 │  └─ work_log/                   每个阶段的工作日志
-├─ reports/figures/               阶段 1 的五张图
+├─ submission/                    9 月提交文件
+├─ reports/                       figures/ + 各阶段指标 json
 ├─ src/
 │  ├─ _env.py                     路径常量 + .pylibs 注入 + 中文字体
 │  ├─ env_check.py                阶段 0 自检
-│  ├─ analysis/                   阶段 1：数据分析与绘图
-│  │  ├─ common.py                日级表加载（带缓存）+ 出图工具
-│  │  ├─ plot_weekday_month.py    图 1：星期几 × 月份热力图
-│  │  ├─ plot_event_windows.py    图 2：节假日事件窗口
-│  │  ├─ plot_month_position.py   图 3：月内位置（月初/月末）
-│  │  ├─ plot_anomaly_distribution.py  图 4：分布与异常日
-│  │  └─ plot_structure.py        图 5：规模 / 人均 / 净流入 / 集中度
-│  └─ features/                   阶段 2：特征工程
-│     ├─ build.py                 生成特征表（window / dayahead 两种 as-of 模式）
-│     ├─ leak_check.py            15 项泄漏与一致性检查
-│     └─ spec.md                  特征规格：列含义、编码建议、可用性
+│  ├─ analysis/                   阶段 1：数据分析与绘图（5 个脚本 + common）
+│  ├─ features/                   阶段 2：build.py / leak_check.py / spec.md
+│  ├─ models/                     阶段 3：common.py / train_lgbm.py / self_refresh.py
+│  └─ submission/                 阶段 4：make_submission.py
 ├─ tools/                         wheel 安装器、推送脚本
 ├─ requirements.txt               实测版本清单
 ├─ .pylibs/                       额外依赖（scipy / scikit-learn / lightgbm …）
@@ -81,12 +75,35 @@ $py = "C:\Users\11053\AppData\Local\Programs\Python\Python313\python.exe"
 
 ```powershell
 $py = "C:\Users\11053\AppData\Local\Programs\Python\Python313\python.exe"
-& $py src\features\build.py        # 生成 features_window.csv / features_dayahead.csv
+& $py src\features\build.py        # 生成 features_window / dayahead / midmonth
 & $py src\features\leak_check.py   # 15 项泄漏与一致性检查，必须全过
 ```
 
 → 口径见 [`src/features/spec.md`](src/features/spec.md)，
 过程与关键决定见 [`docs/work_log/阶段2_特征工程.md`](docs/work_log/阶段2_特征工程.md)。
+
+## 阶段 3：模型与验证
+
+```powershell
+$py = "C:\Users\11053\AppData\Local\Programs\Python\Python313\python.exe"
+& $py src\models\train_lgbm.py      # 2×2 对照 + 月中刷新诊断（v1~v6）
+& $py src\models\self_refresh.py    # 自刷新（可部署），v7
+```
+
+→ 8 月验证：星期几均值 0.354 → LightGBM v4 0.248 → 自刷新 0.223。
+过程见 [`docs/work_log/阶段3_模型与验证.md`](docs/work_log/阶段3_模型与验证.md)。
+
+## 阶段 4：提交
+
+```powershell
+$py = "C:\Users\11053\AppData\Local\Programs\Python\Python313\python.exe"
+& $py src\submission\make_submission.py
+```
+
+→ `submission/submission.csv`（`report_date,purchase,redeem`，整数分）、
+`reports/submission_check.json`、`reports/figures/fig_submission.png`。
+策略：申购自刷新两段式、赎回单段；已知问题与修正建议见
+[`docs/work_log/阶段4_提交.md`](docs/work_log/阶段4_提交.md)。
 
 ## 远程仓库
 
@@ -96,7 +113,7 @@ $py = "C:\Users\11053\AppData\Local\Programs\Python\Python313\python.exe"
 
 ```powershell
 powershell tools\gh_push.ps1                        # 只推送
-powershell tools\gh_push.ps1 -Message "阶段1：..."    # 提交 + 推送
+powershell tools\gh_push.ps1 -Message "阶段4：..."    # 提交 + 推送
 ```
 
 脚本内置了三个兼容处理：openssl TLS 后端（schannel 报 `SEC_E_NO_CREDENTIALS`）、
