@@ -1,0 +1,11 @@
+{
+  "checks": {
+    "channel_count": 17,
+    "全通道存在": true,
+    "预热期后无 NaN（≤8/31）": true,
+    "因果性抽查（p_rel28）": true,
+    "日历通道覆盖 9 月": true
+  },
+  "n_rows": 457,
+  "n_channels": 17
+}
