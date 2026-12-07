@@ -52,7 +52,7 @@ def vkey(fn: str) -> tuple:
     return tuple(int(x) for x in re.findall(r"\d+", ver)) if ver else (0,)
 
 
-def pick(name: str, version: str | None = None) -> tuple[str, str]:
+def pick(name: str) -> tuple[str, str]:
     page = SIMPLE.format(name=name)
     with urllib.request.urlopen(page, timeout=30) as r:
         html = r.read().decode("utf-8", "ignore")
@@ -65,25 +65,19 @@ def pick(name: str, version: str | None = None) -> tuple[str, str]:
         if r_ < 0:
             continue
         ver = fn.split("-")[1]
-        if version is not None and ver != version:
-            continue
-        if version is None and re.search(r"(rc|alpha|beta|dev|[ab])\d*$", ver):
+        if re.search(r"(rc|alpha|beta|dev)\d*", ver):
             continue
         cands.append((vkey(fn), r_, fn, url))
     if not cands:
-        raise SystemExit(f"no compatible wheel for {name}=={version}")
+        raise SystemExit(f"no compatible wheel for {name}")
     top = max(c[0] for c in cands)
     pool = [c for c in cands if c[0] == top]
     pool.sort(key=lambda c: c[1])
     return pool[-1][2], pool[-1][3]
 
 
-def install(spec: str) -> str:
-    if "==" in spec:
-        name, version = spec.split("==", 1)
-    else:
-        name, version = spec, None
-    fn, url = pick(name, version)
+def install(name: str) -> str:
+    fn, url = pick(name)
     local = CACHE / fn
     if not local.exists():
         urllib.request.urlretrieve(url, local)
