@@ -1,12 +1,9 @@
-"""对比三种分群粒度的多变量 iTransformer：
-  S6   余额 6 档   → 12 个目标
-  S10  余额 10 档  → 18 个目标（保留占比 ≥0.2% 的 9 档）
-  SC   城市 × 5 档 → 28 个目标（保留占比 ≥0.5% 的 14 格）
+"""在每月首日预测未来 30 天，对全平台真值计分。
 
-评估：2014-05~08 四个月滚动，同一批可用窗口；把分群预测按"申购档/赎回档"分别加总回总量。
-
+S10 / SC 在每个起点仅用此前的申购份额选分群。另复核原提交所用固定 SC 分群，
+并比较三个随机种子的逐日预测均值。原阶段 7 的历史记录保存在 segment_compare.json。
 运行：python src/deep/segment_compare.py
-输出：reports/segment_compare.json
+输出：reports/segment_backtest.json
 """
 from __future__ import annotations
 
@@ -32,15 +29,16 @@ EPOCHS, PATIENCE, LR, BATCH, SEED = 300, 30, 1e-3, 32, 42
 CAL = ["wd_sin", "wd_cos", "is_weekend", "dte_norm", "ph_pre3", "ph_during", "ph_post"]
 
 SEGMENTS = {
-    "S6 余额6档(12)": ("segment_daily.csv", None),
-    "S10 余额10档(18)": ("segment10_daily.csv", None),
-    "SC 城市×5档(28)": ("segment_city_daily.csv", None),
+    "S6": ("segment_daily.csv", None),
+    "S10": ("segment10_all.csv", 0.2),
+    "SC": ("segment_city_all.csv", 0.5),
+    "SC_published_cells": ("segment_city_daily.csv", None),
 }
 
 
-def set_seed():
-    torch.manual_seed(SEED)
-    np.random.seed(SEED)
+def set_seed(seed=SEED):
+    torch.manual_seed(seed)
+    np.random.seed(seed)
 
 
 class iTransformer(nn.Module):
@@ -96,18 +94,17 @@ def build(df, targets, ends):
     return np.stack(X), np.stack(Y)
 
 
-def mrpe(y, p):
-    return float(np.mean(np.abs(p - y) / np.maximum(np.abs(y), 1.0)))
-
-
-def run(total, seg, p_cols, r_cols, allowed):
-    targets = p_cols + r_cols
-    n_p = len(p_cols)
-    df = total[CAL + ["purchase", "redeem"]].join(seg, how="left")
-    numeric = np.array([c not in CAL for c in targets + CAL])
-
-    recs = []
+def forecasts(total, seg, allowed, threshold, seed):
+    all_purchase = seg.filter(regex="^p_")
     for month_start in pd.date_range("2014-05-01", "2014-08-01", freq="MS"):
+        p_cols = all_purchase.columns
+        if threshold is not None:
+            sums = all_purchase.loc[all_purchase.index < month_start].sum()
+            p_cols = sums[(100 * sums / sums.sum()).round(2) >= threshold].index
+        targets = list(p_cols) + ["r_" + c[2:] for c in p_cols]
+        n_p = len(p_cols)
+        df = total[CAL].join(seg[targets]).loc[:month_start - pd.Timedelta(days=1)]
+        numeric = np.array([c not in CAL for c in targets + CAL])
         train_end = month_start - pd.Timedelta(days=32)
         pred_from = month_start - pd.Timedelta(days=1)
         cand = [d for d in df.index if d <= train_end]
@@ -118,7 +115,7 @@ def run(total, seg, p_cols, r_cols, allowed):
             continue
         Xtr, Ytr = build(df, targets, ends_tr)
         Xva, Yva = build(df, targets, ends_va)
-        Xte, Yte = build(df, targets, [pred_from])
+        Xte = df[targets + CAL].iloc[-SEQ_LEN:].to_numpy(np.float32).T[None]
         if len(Xtr) < 60:
             continue
 
@@ -137,7 +134,7 @@ def run(total, seg, p_cols, r_cols, allowed):
         mu_te = Xte[:, :n_t, :].mean(axis=2, keepdims=True)
         sd_te = Xte[:, :n_t, :].std(axis=2, keepdims=True) + 1e-6
 
-        set_seed()
+        set_seed(seed)
         model = train(iTransformer(len(targets) + len(CAL)),
                       inorm(Xtr), (Ytr - mu_tr) / sd_tr,
                       inorm(Xva), (Yva - mu_va) / sd_va, n_t)
@@ -146,15 +143,20 @@ def run(total, seg, p_cols, r_cols, allowed):
             out = model(torch.from_numpy(inorm(Xte)))[0, :n_t, :].numpy()
         pred = np.clip(out * sd_te[0] + mu_te[0], 0, None)
 
-        pred_t = np.vstack([pred[:n_p].sum(0), pred[n_p:].sum(0)])
-        true_t = np.vstack([Yte[0][:n_p].sum(0), Yte[0][n_p:].sum(0)])
-        recs.append({
-            "month": month_start.strftime("%Y-%m"),
-            "purchase": mrpe(true_t[0], pred_t[0]),
-            "redeem": mrpe(true_t[1], pred_t[1]),
-            "weighted": 0.45 * mrpe(true_t[0], pred_t[0]) + 0.55 * mrpe(true_t[1], pred_t[1]),
-        })
-    return recs
+        values = np.column_stack([pred[:n_p, :30].sum(0), pred[n_p:, :30].sum(0)])
+        yield pd.DataFrame(values, index=pd.date_range(month_start, periods=30),
+                           columns=["purchase", "redeem"])
+
+
+def evaluate(total, pred):
+    records = []
+    for month, rows in pred.groupby(pred.index.to_period("M")):
+        if len(rows) != 30:
+            raise ValueError(f"{month} 缺少预测日期")
+        actual = total.loc[rows.index]
+        values = M.platform_metrics(actual, rows)
+        records.append({"month": str(month), **values})
+    return records
 
 
 def allowed_dates(total):
@@ -171,36 +173,25 @@ def allowed_dates(total):
 
 def main():
     total = pd.read_csv(M._env.PROCESSED / "deep_panel.csv", index_col=0, parse_dates=True)
+    torch.set_num_threads(1)
     allowed = allowed_dates(total)
-    print(f"可用窗口 {len(allowed)} 个")
-
     out = {}
-    for name, (fname, _) in SEGMENTS.items():
+    for name, (fname, threshold) in SEGMENTS.items():
         seg = pd.read_csv(M._env.PROCESSED / fname, index_col=0, parse_dates=True)
-        p_cols = [c for c in seg.columns if c.startswith("p_")]
-        r_cols = [c for c in seg.columns if c.startswith("r_")]
-        print(f"\n[{name}] 目标 {len(p_cols)} + {len(r_cols)}")
-        recs = run(total, seg, p_cols, r_cols, allowed)
-        out[name] = recs
-        for r in recs:
-            print(f"  {r['month']}  申购 {r['purchase']:.3f} 赎回 {r['redeem']:.3f} "
-                  f"加权 {r['weighted']:.3f}")
-        if recs:
-            print(f"  平均加权 {np.mean([r['weighted'] for r in recs]):.3f}")
+        seeds = (42, 7, 123) if name.startswith("SC") else (42,)
+        predictions = []
+        for seed in seeds:
+            pred = pd.concat(forecasts(total, seg, allowed, threshold, seed))
+            predictions.append(pred)
+            out[f"{name}_seed_{seed}"] = evaluate(total, pred)
+        if len(seeds) > 1:
+            out[f"{name}_ensemble"] = evaluate(total, sum(predictions) / len(seeds))
 
-    print("\n" + "=" * 72)
-    print(f"{'分群粒度':<22}{'目标数':>6}{'申购':>8}{'赎回':>8}{'加权':>8}")
-    for name, recs in out.items():
-        if not recs:
-            continue
-        n = len([c for c in pd.read_csv(M._env.PROCESSED / SEGMENTS[name][0], nrows=0).columns])
-        print(f"{name:<22}{n - 1:>6}"
-              f"{np.mean([r['purchase'] for r in recs]):>8.3f}"
-              f"{np.mean([r['redeem'] for r in recs]):>8.3f}"
-              f"{np.mean([r['weighted'] for r in recs]):>8.3f}")
-
-    (M._env.REPORTS / "segment_compare.json").write_text(
-        json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    for name, records in out.items():
+        print(f"{name}: {np.mean([r['weighted'] for r in records]):.4f}")
+    result = {"horizon_days": 30, "target": "full platform", "records": out}
+    (M._env.REPORTS / "segment_backtest.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

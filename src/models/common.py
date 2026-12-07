@@ -20,6 +20,7 @@ import pandas as pd  # noqa: E402
 
 ID_COLS = ["report_date", "split", "asof_date", "purchase", "redeem"]
 CAT_COLS = ["weekday", "holiday_type", "holiday_phase"]
+TARGET_WEIGHTS = (0.45, 0.55)
 
 
 def load_features(mode: str = "window") -> pd.DataFrame:
@@ -57,3 +58,17 @@ def report(name: str, y_true: np.ndarray, y_pred: np.ndarray) -> dict:
         "mae_wan": float(np.abs(y_pred - y_true).mean() / 1e6),
     }
     return out
+
+
+def platform_metrics(actual: pd.DataFrame, predicted: pd.DataFrame) -> dict:
+    """对齐日期后，在全平台申购和赎回总额上评分。"""
+    if not actual.index.equals(predicted.index):
+        raise ValueError("预测与全平台真值的日期不一致")
+    targets = ["purchase", "redeem"]
+    error = rel_error(actual[targets].to_numpy(), predicted[targets].to_numpy())
+    if not np.isfinite(error).all():
+        raise ValueError("回测误差含有非有限值")
+    means = error.mean(axis=0)
+    return {"purchase": float(means[0]), "redeem": float(means[1]),
+            "weighted": float(means @ TARGET_WEIGHTS),
+            "weighted_over_30pct": float((error > 0.30).mean(axis=0) @ TARGET_WEIGHTS)}

@@ -3,9 +3,15 @@
 天池练习赛「资金流入流出预测」：用余额宝 2013-07-01 ~ 2014-08-31 的用户申赎流水，
 预测 2014-09-01 ~ 2014-09-30 每天全平台的**申购总额**与**赎回总额**（30 行）。
 
-> **当前进度：阶段 4（提交）已生成 `submission/tc_comp_predict_table.csv`，8 月验证加权误差 0.223。**
-> 阶段 1 数据分析 → 阶段 2 特征 → 阶段 3 模型（v1~v7 共 7 组对照）→ 阶段 4 提交。
-> 提交前的已知问题（中秋未修正）见 [阶段4 日志](docs/work_log/阶段4_提交.md)。
+**当前提交采用稳健日历回归。** 7、8 月作为本轮留出月，每月首日一次预测未来 30 天，加权相对误差由原提交策略的 **0.2272 降到 0.1475**。两个月分别改善。9 月预测已生成，平台得分待回执。
+
+| 同期全平台回测（越小越好） | 5 月 | 6 月 | 7 月（留出） | 8 月（留出） | 四个月平均 |
+|---|---:|---:|---:|---:|---:|
+| 原提交策略，按原训练截止日 | 0.3369 | 0.2094 | 0.2670 | 0.1875 | 0.2502 |
+| 原 LightGBM，用到上月末的标签重新训练 | 0.2454 | 0.2308 | 0.3716 | 0.2055 | 0.2633 |
+| **当前提交** | **0.1302** | **0.1972** | **0.1520** | **0.1430** | **0.1556** |
+
+[9 月竞赛 CSV](submission/tc_comp_predict_table.csv) · [课程实践报告 PDF](docs/report/ml_report.pdf) · [逐月回测与消融](reports/calendar_backtest.json) · [提交自检](reports/submission_check.json)
 
 ## 任务全景
 
@@ -15,8 +21,8 @@
 | **1 数据分析** ✅ | 字段哪些有用；周内/节假日/趋势/异常长什么样 | 五张图 + 特征清单 + 基线公式 |
 | **2 特征工程** ✅ | 把结论落成日历、水平、事件特征；防泄漏 | `features_window.csv` + 15 项检查 |
 | **3 模型与验证** ✅ | 基线 vs LightGBM；水平过期问题 | 8 月验证 0.354 → 0.223 |
-| **4 30 天预测** ✅ | 自刷新两段式 + 单段赎回 | `submission/tc_comp_predict_table.csv` + 自检 |
-| 5 报告复盘 | 把过程写成课程报告 | `docs/report/` |
+| **4 30 天预测** ✅ | 原版自刷新与新日历模型滚动对照 | `submission/tc_comp_predict_table.csv` + 自检 |
+| **5 报告复盘** ✅ | 整理方法、实验、误差和 9 月预测 | [报告原稿](docs/report/ml_report.tex) 与 PDF，线上栏待回填 |
 
 ## 目录
 
@@ -27,7 +33,8 @@ ML_exp/
 │  └─ processed/                  daily.csv、features_*.csv（脚本生成）
 ├─ docs/
 │  ├─ 课程材料（指导书、课上讲解、注册指南、报告模板 zip）
-│  └─ work_log/                   每个阶段的工作日志
+│  ├─ work_log/                   每个阶段的工作日志
+│  └─ report/                     本次课程实践报告（LaTeX + PDF）
 ├─ submission/                    9 月提交文件
 ├─ reports/                       figures/ + 各阶段指标 json
 ├─ src/
@@ -43,18 +50,46 @@ ML_exp/
 └─ buildtmp/                      缓存与临时文件（不入库）
 ```
 
-## 环境与自检
+## 在独立虚拟环境复现
 
-```powershell
-cd C:\Users\11053\Desktop\Projects\ML_exp
-$env:PYTHONIOENCODING="utf-8"; $env:PYTHONUTF8="1"; [Console]::OutputEncoding=[System.Text.Encoding]::UTF8
-C:\Users\11053\AppData\Local\Programs\Python\Python313\python.exe src\env_check.py
+将赛题压缩包解压到 `data/`，目录应为 `data/Purchase Redemption Data/`，内含五份原始 CSV。此次使用的压缩包 SHA-256 为 `7f7d95858794708172f00c575f8e4ef2bec1be213fdc1823888faa691b0b7831`。[天池数据集](https://tianchi.aliyun.com/dataset/6616) · [此次使用的公开镜像](https://github.com/96744769/The-Purchase-and-Redemption-Forecasts/blob/master/Purchase%20Redemption%20Data.zip)
+
+在仓库根目录运行以下命令。本次主模型使用 CPython 3.14.6，依赖版本见 `requirements.txt`。
+
+```bash
+uv venv --python 3.14 buildtmp/venv
+uv pip install --python buildtmp/venv/bin/python -r requirements.txt
+source buildtmp/venv/bin/activate
+python src/env_check.py
+python src/features/build.py
+python src/features/leak_check.py
+python -m unittest discover -s tests
+python src/models/evaluate_forecast.py
+python src/submission/make_submission.py
 ```
 
-新增依赖（本机 pip 写临时 wheel 会被沙箱拒绝）：
+Windows 下可用 `buildtmp\venv\Scripts\python.exe` 运行同一批脚本。下文保留早期 Windows 实验的复现命令。
 
-```powershell
-python tools/install_wheels.py <包名> [...]
+## 模型与选型
+
+新模型先在预测起点以前的记录上拟合星期、月内位置、节假日和季末效应，再按近期波动决定近 21 天与 84 天水平的权重。申赎水平修正仅使用截至上月末的收益率和累计净申购。预测过程一次生成整段日期。
+
+本轮比较了用户队列、交易渠道和金额档拆分、直接多步树模型、指数平滑及稳健日历回归。搜索记录列出九组代表性实验在各自开发窗口的最低误差。早期七个起点为 3 至 6 月的月初及 3 至 5 月的 15 日，后期 19 个起点在此基础上加入每周滚动。表中参数组合数包括效果相同的设置。[开发期实验记录](reports/development_search.csv)
+
+3 至 6 月的四个互不重叠的月初窗口用于选型，另检查了 19 个有重叠的开发窗口及早期高速增长月份。配置锁定后评估 7、8 月。主指标为申购平均绝对相对误差的 45% 加赎回误差的 55%。历史日志中的 **0.223** 来自早期策略的 8 月全月验证；按同一 31 天口径重跑，原提交策略为 0.1910，新版为 0.1502。[留出区间曲线](reports/figures/fig_calendar_holdout.png)
+
+分群复核使用全平台真值，比较原固定分群和每折仅按历史份额选分群的结果。旧阶段 7 公布的 **0.240** 用入选格子的小计作真值，预测跨度也是 31 天。复核使用三个随机种子逐日平均。[分群复核](reports/segment_backtest.json)
+
+可选的深度对照使用单独的 CPU 环境，依照下面的顺序重建数据并运行。
+
+```bash
+python src/deep/panel.py
+python src/deep/segments.py
+python src/deep/segments_fine.py
+uv venv --python 3.11 buildtmp/sc-venv
+uv pip install --python buildtmp/sc-venv/bin/python pandas==2.3.3 numpy==2.3.5 matplotlib==3.10.8
+uv pip install --python buildtmp/sc-venv/bin/python torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+buildtmp/sc-venv/bin/python src/deep/segment_compare.py
 ```
 
 ## 阶段 1：数据分析
@@ -100,10 +135,7 @@ $py = "C:\Users\11053\AppData\Local\Programs\Python\Python313\python.exe"
 & $py src\submission\make_submission.py
 ```
 
-→ `submission/tc_comp_predict_table.csv`（`report_date,purchase,redeem`，整数分）、
-`reports/submission_check.json`、`reports/figures/fig_submission.png`。
-策略：申购自刷新两段式、赎回单段；再叠加中秋/国庆尾的结构修正（见 [问题诊断](docs/work_log/阶段4_问题诊断.md)）。原始版本保留为 `tc_comp_predict_table_raw.csv`。已知问题与修正建议见
-[`docs/work_log/阶段4_提交.md`](docs/work_log/阶段4_提交.md)。
+正式文件包含 30 行无表头、无 BOM 的整数分。对照文件 `tc_comp_predict_table_raw.csv` 为新版日历及自适应水平输出，正式文件另含收益率和资金水平修正。图和数值自检在 `reports/`。历史 LightGBM 提交可在版本 `1e27f47` 查看。[阶段 4 历史提交记录](docs/work_log/阶段4_提交.md)
 
 ## 远程仓库
 

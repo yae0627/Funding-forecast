@@ -1,15 +1,8 @@
-# 阶段 0 环境依赖（记录实测版本，便于复现）
-#
-# 说明：本机 pip 在沙箱里写临时 wheel 会被拒绝，因此额外依赖用
-#     python tools/install_wheels.py <包名>
-# 下载 wheel 并解压到 .pylibs/，运行时由 src/_env.py 注入 sys.path。
-
-# 随 Python 3.13 自带
+# 主模型、LightGBM 基线及制图依赖。虚拟环境安装方法见 README。
 numpy==2.3.5
 pandas==2.3.3
 matplotlib==3.10.8
 
-# 装在 .pylibs/ 里
 scipy==1.18.1
 scikit-learn==1.9.1
 joblib==1.6.0

@@ -35,6 +35,7 @@ LGB_PARAMS = dict(
     colsample_bytree=0.8,
     reg_lambda=1.0,
     random_state=42,
+    n_jobs=2,  # 日级训练只有几百行
     verbose=-1,
 )
 

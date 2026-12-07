@@ -46,24 +46,22 @@ def main() -> None:
     keep_c = share_c[share_c >= 0.5]
     print(f"\n  占比 ≥0.5% 的格子: {len(keep_c)} / {len(share_c)}，合计 {keep_c.sum():.1f}%")
 
-    # 保存两种分群
-    out10 = pd.DataFrame(index=t10.index)
-    for c in keep:
-        out10[f"p_{c}"] = t10[c]
+    # 全量面板供分月回测按当时可见的申购份额筛选。旧文件仍供阶段 7 脚本使用。
     r10 = b.groupby(["report_date", "tier10"], observed=True)["total_redeem_amt"].sum().unstack("tier10")
-    for c in keep:
-        out10[f"r_{c}"] = r10[c]
-    out10.to_csv(_env.PROCESSED / "segment10_daily.csv", encoding="utf-8")
-    print(f"\n10 档表已写出（{out10.shape[0]} 天 × {out10.shape[1]} 列）")
-
-    out_c = pd.DataFrame(index=cell.index)
-    for col in keep_c.index:
-        out_c[f"p_{col[0]}_{col[1]}"] = cell[col]
     rc = m.groupby(["report_date", "city", "tierC"], observed=True)["total_redeem_amt"].sum().unstack(["city", "tierC"])
-    for col in keep_c.index:
-        out_c[f"r_{col[0]}_{col[1]}"] = rc[col]
-    out_c.to_csv(_env.PROCESSED / "segment_city_daily.csv", encoding="utf-8")
-    print(f"城市×档表已写出（{out_c.shape[0]} 天 × {out_c.shape[1]} 列）")
+    for name, purchases, redeems, selected in [
+        ("segment10", t10, r10, keep),
+        ("segment_city", cell, rc, keep_c.index),
+    ]:
+        labels = {c: "_".join(map(str, c)) if isinstance(c, tuple) else str(c)
+                  for c in purchases.columns}
+        full = pd.concat([purchases.set_axis(["p_" + labels[c] for c in purchases.columns], axis=1),
+                          redeems.set_axis(["r_" + labels[c] for c in redeems.columns], axis=1)],
+                         axis=1).fillna(0)
+        full.to_csv(_env.PROCESSED / f"{name}_all.csv")
+        chosen = [prefix + labels[c] for prefix in ("p_", "r_") for c in selected]
+        full[chosen].to_csv(_env.PROCESSED / f"{name}_daily.csv")
+        print(f"{name}：全量 {full.shape[1]} 列，旧版筛选 {len(chosen)} 列")
 
 
 if __name__ == "__main__":

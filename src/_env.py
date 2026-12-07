@@ -1,4 +1,4 @@
-"""项目统一环境入口：把 .pylibs 注入 sys.path，并为 matplotlib 设置中文字体。
+"""项目路径、matplotlib 中文字体及旧版非虚拟环境的 .pylibs 兼容。
 
 在 src/ 下的脚本里 `import _env` 即可（脚本所在目录会自动进入 sys.path）。
 """
@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / ".pylibs"
-if LIB.is_dir() and str(LIB) not in sys.path:
+if sys.prefix == sys.base_prefix and LIB.is_dir() and str(LIB) not in sys.path:
     sys.path.insert(0, str(LIB))
 
 # matplotlib 需要一个可写的缓存目录，否则在沙箱里会告警/失败

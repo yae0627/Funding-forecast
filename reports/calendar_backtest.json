@@ -1,0 +1,724 @@
+{
+  "target": "full platform",
+  "horizon_days": 30,
+  "weights": [
+    0.45,
+    0.55
+  ],
+  "baseline_commit": "1e27f47",
+  "legacy_raw_sha256": "9e38fa525a6b952b5a9297b53b7b36755eddec4fc8f0407a668e82c745580f8e",
+  "legacy_raw_matches_archive": true,
+  "records": [
+    {
+      "month": "2014-03",
+      "model": "weekday_28",
+      "purchase": 0.49509919408238096,
+      "redeem": 0.2175867767663355,
+      "weighted": 0.342467364558556,
+      "weighted_over_30pct": 0.46499999999999997
+    },
+    {
+      "month": "2014-03",
+      "model": "legacy_deployed",
+      "purchase": 2.3810711398604116,
+      "redeem": 0.36346386171801887,
+      "weighted": 1.2713871368820957,
+      "weighted_over_30pct": 0.7066666666666667
+    },
+    {
+      "month": "2014-03",
+      "model": "legacy_refit",
+      "purchase": 1.6427624940332162,
+      "redeem": 0.43690472106979716,
+      "weighted": 0.9795407189033357,
+      "weighted_over_30pct": 0.7250000000000001
+    },
+    {
+      "month": "2014-03",
+      "model": "calendar_fixed",
+      "purchase": 0.46940064383383817,
+      "redeem": 0.20943082424346277,
+      "weighted": 0.3264172430591317,
+      "weighted_over_30pct": 0.4066666666666667
+    },
+    {
+      "month": "2014-03",
+      "model": "calendar_adaptive",
+      "purchase": 0.42338191984801055,
+      "redeem": 0.21567376206856867,
+      "weighted": 0.30914243306931755,
+      "weighted_over_30pct": 0.41000000000000003
+    },
+    {
+      "month": "2014-03",
+      "model": "calendar_yield",
+      "purchase": 0.33577148493041054,
+      "redeem": 0.22936174879087373,
+      "weighted": 0.27724613005366533,
+      "weighted_over_30pct": 0.36
+    },
+    {
+      "month": "2014-03",
+      "model": "calendar_full",
+      "purchase": 0.22837154298933998,
+      "redeem": 0.20729331134958626,
+      "weighted": 0.21677851558747543,
+      "weighted_over_30pct": 0.24500000000000002
+    },
+    {
+      "month": "2014-04",
+      "model": "weekday_28",
+      "purchase": 0.23223514143331744,
+      "redeem": 0.36067567316348176,
+      "weighted": 0.30287743388490784,
+      "weighted_over_30pct": 0.45
+    },
+    {
+      "month": "2014-04",
+      "model": "legacy_deployed",
+      "purchase": 0.6157342567723204,
+      "redeem": 0.6955234772310447,
+      "weighted": 0.6596183280246188,
+      "weighted_over_30pct": 0.7216666666666667
+    },
+    {
+      "month": "2014-04",
+      "model": "legacy_refit",
+      "purchase": 0.2874287985055946,
+      "redeem": 0.7749545038175464,
+      "weighted": 0.5555679364271682,
+      "weighted_over_30pct": 0.6383333333333334
+    },
+    {
+      "month": "2014-04",
+      "model": "calendar_fixed",
+      "purchase": 0.2964530030747419,
+      "redeem": 0.29892599504470946,
+      "weighted": 0.29781314865822406,
+      "weighted_over_30pct": 0.4816666666666667
+    },
+    {
+      "month": "2014-04",
+      "model": "calendar_adaptive",
+      "purchase": 0.334849548703114,
+      "redeem": 0.22725043641781262,
+      "weighted": 0.27567003694619824,
+      "weighted_over_30pct": 0.43833333333333335
+    },
+    {
+      "month": "2014-04",
+      "model": "calendar_yield",
+      "purchase": 0.197785313119365,
+      "redeem": 0.11366357108950652,
+      "weighted": 0.15151835500294286,
+      "weighted_over_30pct": 0.09000000000000001
+    },
+    {
+      "month": "2014-04",
+      "model": "calendar_full",
+      "purchase": 0.1421397689132096,
+      "redeem": 0.11245947463281451,
+      "weighted": 0.1258156070589923,
+      "weighted_over_30pct": 0.03
+    },
+    {
+      "month": "2014-05",
+      "model": "weekday_28",
+      "purchase": 0.188189856347284,
+      "redeem": 0.18355893771834367,
+      "weighted": 0.18564285110136683,
+      "weighted_over_30pct": 0.13333333333333333
+    },
+    {
+      "month": "2014-05",
+      "model": "legacy_deployed",
+      "purchase": 0.28741050815533714,
+      "redeem": 0.3773854901479374,
+      "weighted": 0.3368967482512673,
+      "weighted_over_30pct": 0.44
+    },
+    {
+      "month": "2014-05",
+      "model": "legacy_refit",
+      "purchase": 0.26454836305013046,
+      "redeem": 0.22971434335836224,
+      "weighted": 0.24538965221965794,
+      "weighted_over_30pct": 0.275
+    },
+    {
+      "month": "2014-05",
+      "model": "calendar_fixed",
+      "purchase": 0.11758054507349816,
+      "redeem": 0.13560294691738678,
+      "weighted": 0.1274928660876369,
+      "weighted_over_30pct": 0.08833333333333333
+    },
+    {
+      "month": "2014-05",
+      "model": "calendar_adaptive",
+      "purchase": 0.12270009270554719,
+      "redeem": 0.15246528521317615,
+      "weighted": 0.13907094858474311,
+      "weighted_over_30pct": 0.03333333333333333
+    },
+    {
+      "month": "2014-05",
+      "model": "calendar_yield",
+      "purchase": 0.11588225871532788,
+      "redeem": 0.13189367070902594,
+      "weighted": 0.12468853531186182,
+      "weighted_over_30pct": 0.10333333333333333
+    },
+    {
+      "month": "2014-05",
+      "model": "calendar_full",
+      "purchase": 0.12285644707708702,
+      "redeem": 0.1362663878151356,
+      "weighted": 0.13023191448301374,
+      "weighted_over_30pct": 0.085
+    },
+    {
+      "month": "2014-06",
+      "model": "weekday_28",
+      "purchase": 0.15774897359370377,
+      "redeem": 0.2786962689484296,
+      "weighted": 0.22426998603880297,
+      "weighted_over_30pct": 0.32
+    },
+    {
+      "month": "2014-06",
+      "model": "legacy_deployed",
+      "purchase": 0.17202368401321433,
+      "redeem": 0.2399867604238074,
+      "weighted": 0.20940337603904052,
+      "weighted_over_30pct": 0.21000000000000002
+    },
+    {
+      "month": "2014-06",
+      "model": "legacy_refit",
+      "purchase": 0.17998139703095944,
+      "redeem": 0.27231670460256435,
+      "weighted": 0.23076581619534217,
+      "weighted_over_30pct": 0.29833333333333334
+    },
+    {
+      "month": "2014-06",
+      "model": "calendar_fixed",
+      "purchase": 0.14017961707456866,
+      "redeem": 0.23338415264017254,
+      "weighted": 0.1914421116356508,
+      "weighted_over_30pct": 0.265
+    },
+    {
+      "month": "2014-06",
+      "model": "calendar_adaptive",
+      "purchase": 0.14299488643034325,
+      "redeem": 0.22569023621007053,
+      "weighted": 0.18847732880919327,
+      "weighted_over_30pct": 0.17666666666666667
+    },
+    {
+      "month": "2014-06",
+      "model": "calendar_yield",
+      "purchase": 0.14405696244225738,
+      "redeem": 0.24553387391400466,
+      "weighted": 0.1998692637517184,
+      "weighted_over_30pct": 0.2833333333333334
+    },
+    {
+      "month": "2014-06",
+      "model": "calendar_full",
+      "purchase": 0.14323748416079993,
+      "redeem": 0.24137458924950012,
+      "weighted": 0.19721289195958502,
+      "weighted_over_30pct": 0.2833333333333334
+    },
+    {
+      "month": "2014-07",
+      "model": "weekday_28",
+      "purchase": 0.1968364906895363,
+      "redeem": 0.26128704351364107,
+      "weighted": 0.23228429474279394,
+      "weighted_over_30pct": 0.27666666666666667
+    },
+    {
+      "month": "2014-07",
+      "model": "legacy_deployed",
+      "purchase": 0.2141262088386663,
+      "redeem": 0.3101801533110315,
+      "weighted": 0.2669558782984672,
+      "weighted_over_30pct": 0.3466666666666667
+    },
+    {
+      "month": "2014-07",
+      "model": "legacy_refit",
+      "purchase": 0.29103893245855605,
+      "redeem": 0.43758358593613633,
+      "weighted": 0.3716384918712252,
+      "weighted_over_30pct": 0.5983333333333334
+    },
+    {
+      "month": "2014-07",
+      "model": "calendar_fixed",
+      "purchase": 0.21498810731264179,
+      "redeem": 0.2184420530080002,
+      "weighted": 0.21688777744508894,
+      "weighted_over_30pct": 0.2516666666666667
+    },
+    {
+      "month": "2014-07",
+      "model": "calendar_adaptive",
+      "purchase": 0.22369699653578312,
+      "redeem": 0.19344517194613917,
+      "weighted": 0.20705849301147897,
+      "weighted_over_30pct": 0.19666666666666668
+    },
+    {
+      "month": "2014-07",
+      "model": "calendar_yield",
+      "purchase": 0.15190140245591682,
+      "redeem": 0.1437506887929158,
+      "weighted": 0.14741850994126626,
+      "weighted_over_30pct": 0.10000000000000002
+    },
+    {
+      "month": "2014-07",
+      "model": "calendar_full",
+      "purchase": 0.16288388096124676,
+      "redeem": 0.14318426596113507,
+      "weighted": 0.15204909271118533,
+      "weighted_over_30pct": 0.06666666666666667
+    },
+    {
+      "month": "2014-08",
+      "model": "weekday_28",
+      "purchase": 0.14142801443406636,
+      "redeem": 0.19676293510331327,
+      "weighted": 0.1718622208021522,
+      "weighted_over_30pct": 0.20666666666666667
+    },
+    {
+      "month": "2014-08",
+      "model": "legacy_deployed",
+      "purchase": 0.18534869056836029,
+      "redeem": 0.18921903846541843,
+      "weighted": 0.1874773819117423,
+      "weighted_over_30pct": 0.16333333333333336
+    },
+    {
+      "month": "2014-08",
+      "model": "legacy_refit",
+      "purchase": 0.18275051794889471,
+      "redeem": 0.22408243088583263,
+      "weighted": 0.20548307006421057,
+      "weighted_over_30pct": 0.27
+    },
+    {
+      "month": "2014-08",
+      "model": "calendar_fixed",
+      "purchase": 0.13627504852646471,
+      "redeem": 0.15662691631023262,
+      "weighted": 0.14746857580753708,
+      "weighted_over_30pct": 0.12166666666666667
+    },
+    {
+      "month": "2014-08",
+      "model": "calendar_adaptive",
+      "purchase": 0.1325211429020977,
+      "redeem": 0.17224175789424132,
+      "weighted": 0.1543674811477767,
+      "weighted_over_30pct": 0.12500000000000003
+    },
+    {
+      "month": "2014-08",
+      "model": "calendar_yield",
+      "purchase": 0.13390128242768543,
+      "redeem": 0.16093294818511023,
+      "weighted": 0.14876869859426908,
+      "weighted_over_30pct": 0.14
+    },
+    {
+      "month": "2014-08",
+      "model": "calendar_full",
+      "purchase": 0.1328797488618134,
+      "redeem": 0.15133601151243578,
+      "weighted": 0.1430306933196557,
+      "weighted_over_30pct": 0.12166666666666667
+    }
+  ],
+  "summary": {
+    "development": {
+      "calendar_adaptive": {
+        "purchase": 0.2559816119217537,
+        "redeem": 0.205269929977407,
+        "weighted": 0.22809018685236304,
+        "weighted_over_30pct": 0.26458333333333334
+      },
+      "calendar_fixed": {
+        "purchase": 0.2559034522641617,
+        "redeem": 0.21933597971143287,
+        "weighted": 0.23579134236016086,
+        "weighted_over_30pct": 0.3104166666666667
+      },
+      "calendar_full": {
+        "purchase": 0.15915131078510913,
+        "redeem": 0.17434844076175912,
+        "weighted": 0.16750973227226662,
+        "weighted_over_30pct": 0.16083333333333336
+      },
+      "calendar_yield": {
+        "purchase": 0.1983740048018402,
+        "redeem": 0.1801132161258527,
+        "weighted": 0.1883305710300471,
+        "weighted_over_30pct": 0.20916666666666667
+      },
+      "legacy_deployed": {
+        "purchase": 0.8640598972003208,
+        "redeem": 0.4190898973802021,
+        "weighted": 0.6193263972992555,
+        "weighted_over_30pct": 0.5195833333333333
+      },
+      "legacy_refit": {
+        "purchase": 0.5936802631549751,
+        "redeem": 0.42847256821206753,
+        "weighted": 0.5028160309363761,
+        "weighted_over_30pct": 0.48416666666666675
+      },
+      "weekday_28": {
+        "purchase": 0.2683182913641715,
+        "redeem": 0.26012941414914764,
+        "weighted": 0.2638144088959084,
+        "weighted_over_30pct": 0.3420833333333333
+      }
+    },
+    "reference_four_months": {
+      "calendar_adaptive": {
+        "purchase": 0.15547827964344282,
+        "redeem": 0.18596061281590678,
+        "weighted": 0.172243562888298,
+        "weighted_over_30pct": 0.13291666666666668
+      },
+      "calendar_fixed": {
+        "purchase": 0.15225582949679334,
+        "redeem": 0.18601401721894803,
+        "weighted": 0.17082283274397844,
+        "weighted_over_30pct": 0.18166666666666667
+      },
+      "calendar_full": {
+        "purchase": 0.14046439026523677,
+        "redeem": 0.16804031363455163,
+        "weighted": 0.15563114811835996,
+        "weighted_over_30pct": 0.1391666666666667
+      },
+      "calendar_yield": {
+        "purchase": 0.13643547651029686,
+        "redeem": 0.17052779540026416,
+        "weighted": 0.1551862518997789,
+        "weighted_over_30pct": 0.15666666666666668
+      },
+      "legacy_deployed": {
+        "purchase": 0.2147272728938945,
+        "redeem": 0.2791928605870487,
+        "weighted": 0.2501833461251293,
+        "weighted_over_30pct": 0.29000000000000004
+      },
+      "legacy_refit": {
+        "purchase": 0.22957980262213518,
+        "redeem": 0.29092426619572387,
+        "weighted": 0.263319257587609,
+        "weighted_over_30pct": 0.3604166666666667
+      },
+      "weekday_28": {
+        "purchase": 0.1710508337661476,
+        "redeem": 0.2300762963209319,
+        "weighted": 0.20351483817127897,
+        "weighted_over_30pct": 0.23416666666666666
+      }
+    },
+    "held_out": {
+      "calendar_adaptive": {
+        "purchase": 0.17810906971894042,
+        "redeem": 0.18284346492019024,
+        "weighted": 0.18071298707962785,
+        "weighted_over_30pct": 0.16083333333333336
+      },
+      "calendar_fixed": {
+        "purchase": 0.17563157791955325,
+        "redeem": 0.18753448465911643,
+        "weighted": 0.18217817662631303,
+        "weighted_over_30pct": 0.1866666666666667
+      },
+      "calendar_full": {
+        "purchase": 0.14788181491153007,
+        "redeem": 0.14726013873678542,
+        "weighted": 0.14753989301542053,
+        "weighted_over_30pct": 0.09416666666666668
+      },
+      "calendar_yield": {
+        "purchase": 0.14290134244180114,
+        "redeem": 0.15234181848901301,
+        "weighted": 0.1480936042677677,
+        "weighted_over_30pct": 0.12000000000000002
+      },
+      "legacy_deployed": {
+        "purchase": 0.1997374497035133,
+        "redeem": 0.24969959588822496,
+        "weighted": 0.22721663010510473,
+        "weighted_over_30pct": 0.255
+      },
+      "legacy_refit": {
+        "purchase": 0.2368947252037254,
+        "redeem": 0.3308330084109845,
+        "weighted": 0.28856078096771787,
+        "weighted_over_30pct": 0.4341666666666667
+      },
+      "weekday_28": {
+        "purchase": 0.1691322525618013,
+        "redeem": 0.22902498930847717,
+        "weighted": 0.20207325777247306,
+        "weighted_over_30pct": 0.24166666666666667
+      }
+    }
+  },
+  "august_31_days": {
+    "weekday_28": {
+      "purchase": 0.1482387017181338,
+      "redeem": 0.20230248015649038,
+      "weighted": 0.17797377985922994,
+      "weighted_over_30pct": 0.23225806451612907
+    },
+    "legacy_deployed": {
+      "purchase": 0.1889011425182496,
+      "redeem": 0.19269357257830844,
+      "weighted": 0.19098697905128198,
+      "weighted_over_30pct": 0.15806451612903227
+    },
+    "legacy_refit": {
+      "purchase": 0.18680916606915426,
+      "redeem": 0.22489946313110026,
+      "weighted": 0.20775882945322457,
+      "weighted_over_30pct": 0.27580645161290324
+    },
+    "calendar_fixed": {
+      "purchase": 0.14482841292948087,
+      "redeem": 0.1624272401487414,
+      "weighted": 0.15450776790007417,
+      "weighted_over_30pct": 0.15
+    },
+    "calendar_adaptive": {
+      "purchase": 0.14032412927888885,
+      "redeem": 0.17674876033763542,
+      "weighted": 0.1603576763611995,
+      "weighted_over_30pct": 0.1532258064516129
+    },
+    "calendar_yield": {
+      "purchase": 0.14217970645724246,
+      "redeem": 0.1663766188278845,
+      "weighted": 0.15548800826109557,
+      "weighted_over_30pct": 0.16774193548387098
+    },
+    "calendar_full": {
+      "purchase": 0.14103985423299617,
+      "redeem": 0.1576476905728191,
+      "weighted": 0.1501741642198988,
+      "weighted_over_30pct": 0.15
+    }
+  },
+  "additional_origins": {
+    "overlapping_development": {
+      "records": [
+        {
+          "origin": "2014-03-01",
+          "purchase": 0.22837154298933998,
+          "redeem": 0.20729331134958626,
+          "weighted": 0.21677851558747543,
+          "weighted_over_30pct": 0.24500000000000002
+        },
+        {
+          "origin": "2014-03-08",
+          "purchase": 0.24614124913603289,
+          "redeem": 0.17800090330753032,
+          "weighted": 0.20866405893035647,
+          "weighted_over_30pct": 0.25333333333333335
+        },
+        {
+          "origin": "2014-03-15",
+          "purchase": 0.14638716878975103,
+          "redeem": 0.15514674801934655,
+          "weighted": 0.15120493736602858,
+          "weighted_over_30pct": 0.15166666666666667
+        },
+        {
+          "origin": "2014-03-22",
+          "purchase": 0.12072930291071994,
+          "redeem": 0.13793617419386622,
+          "weighted": 0.1301930821164504,
+          "weighted_over_30pct": 0.07
+        },
+        {
+          "origin": "2014-03-29",
+          "purchase": 0.15139513701836504,
+          "redeem": 0.11119886546457433,
+          "weighted": 0.12928718766378017,
+          "weighted_over_30pct": 0.045000000000000005
+        },
+        {
+          "origin": "2014-04-01",
+          "purchase": 0.1421397689132096,
+          "redeem": 0.11245947463281451,
+          "weighted": 0.1258156070589923,
+          "weighted_over_30pct": 0.03
+        },
+        {
+          "origin": "2014-04-05",
+          "purchase": 0.13450884507275998,
+          "redeem": 0.12923441563457883,
+          "weighted": 0.13160790888176035,
+          "weighted_over_30pct": 0.051666666666666666
+        },
+        {
+          "origin": "2014-04-12",
+          "purchase": 0.13268747274126175,
+          "redeem": 0.13086496383455257,
+          "weighted": 0.1316850928425717,
+          "weighted_over_30pct": 0.06666666666666667
+        },
+        {
+          "origin": "2014-04-15",
+          "purchase": 0.1357790271804213,
+          "redeem": 0.12204627116068396,
+          "weighted": 0.12822601136956577,
+          "weighted_over_30pct": 0.08166666666666668
+        },
+        {
+          "origin": "2014-04-19",
+          "purchase": 0.12117561658551827,
+          "redeem": 0.1265352537172485,
+          "weighted": 0.1241234170079699,
+          "weighted_over_30pct": 0.08166666666666668
+        },
+        {
+          "origin": "2014-04-26",
+          "purchase": 0.12171966212155748,
+          "redeem": 0.11503743524353073,
+          "weighted": 0.11804443733864277,
+          "weighted_over_30pct": 0.06666666666666667
+        },
+        {
+          "origin": "2014-05-01",
+          "purchase": 0.12285644707708702,
+          "redeem": 0.1362663878151356,
+          "weighted": 0.13023191448301374,
+          "weighted_over_30pct": 0.085
+        },
+        {
+          "origin": "2014-05-03",
+          "purchase": 0.13596481978582797,
+          "redeem": 0.1320030680168655,
+          "weighted": 0.13378585631289863,
+          "weighted_over_30pct": 0.11833333333333335
+        },
+        {
+          "origin": "2014-05-10",
+          "purchase": 0.1317756262086653,
+          "redeem": 0.11776920385313844,
+          "weighted": 0.12407209391312553,
+          "weighted_over_30pct": 0.11166666666666666
+        },
+        {
+          "origin": "2014-05-15",
+          "purchase": 0.13146641397077802,
+          "redeem": 0.1278694681615341,
+          "weighted": 0.12948809377569387,
+          "weighted_over_30pct": 0.115
+        },
+        {
+          "origin": "2014-05-17",
+          "purchase": 0.12955221606998282,
+          "redeem": 0.15335093578515896,
+          "weighted": 0.14264151191332972,
+          "weighted_over_30pct": 0.15166666666666667
+        },
+        {
+          "origin": "2014-05-24",
+          "purchase": 0.13419292132692526,
+          "redeem": 0.2070785642118108,
+          "weighted": 0.17428002491361233,
+          "weighted_over_30pct": 0.22833333333333333
+        },
+        {
+          "origin": "2014-05-31",
+          "purchase": 0.13602208417326137,
+          "redeem": 0.23589736165271225,
+          "weighted": 0.19095348678695936,
+          "weighted_over_30pct": 0.2833333333333334
+        },
+        {
+          "origin": "2014-06-01",
+          "purchase": 0.14323748416079993,
+          "redeem": 0.24137458924950012,
+          "weighted": 0.19721289195958502,
+          "weighted_over_30pct": 0.2833333333333334
+        }
+      ],
+      "mean": {
+        "purchase": 0.14453172664380343,
+        "redeem": 0.1514401787002194,
+        "weighted": 0.14833137527483223,
+        "weighted_over_30pct": 0.13263157894736843
+      }
+    },
+    "early_growth_stress": {
+      "records": [
+        {
+          "origin": "2013-12-01",
+          "purchase": 0.25228317944848216,
+          "redeem": 0.2284391861448598,
+          "weighted": 0.23916898313148988,
+          "weighted_over_30pct": 0.31166666666666665
+        },
+        {
+          "origin": "2013-12-15",
+          "purchase": 0.39484973709638843,
+          "redeem": 0.30945504932121437,
+          "weighted": 0.3478826588200427,
+          "weighted_over_30pct": 0.6566666666666667
+        },
+        {
+          "origin": "2014-01-01",
+          "purchase": 0.40536642906580717,
+          "redeem": 0.292300546505787,
+          "weighted": 0.3431801936577961,
+          "weighted_over_30pct": 0.5716666666666667
+        },
+        {
+          "origin": "2014-01-15",
+          "purchase": 0.3430442954595501,
+          "redeem": 0.3285602266790889,
+          "weighted": 0.33507805763029647,
+          "weighted_over_30pct": 0.5233333333333333
+        },
+        {
+          "origin": "2014-02-01",
+          "purchase": 0.29222141752471487,
+          "redeem": 0.294765117618975,
+          "weighted": 0.29362045257655794,
+          "weighted_over_30pct": 0.43000000000000005
+        },
+        {
+          "origin": "2014-02-15",
+          "purchase": 0.142650419476023,
+          "redeem": 0.2226276361238073,
+          "weighted": 0.18663788863230438,
+          "weighted_over_30pct": 0.17666666666666667
+        }
+      ],
+      "mean": {
+        "purchase": 0.3050692463451609,
+        "redeem": 0.2793579603989554,
+        "weighted": 0.2909280390747479,
+        "weighted_over_30pct": 0.44500000000000006
+      }
+    }
+  }
+}

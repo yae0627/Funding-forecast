@@ -153,21 +153,21 @@ def main():
     path = Path(SRC).parent / "submission" / "sc_deep_predict_table.csv"
     sc.to_csv(path, index=False, header=False, encoding="utf-8")
 
-    gbm = pd.read_csv(Path(SRC).parent / "submission" / "tc_comp_predict_table.csv",
+    current = pd.read_csv(Path(SRC).parent / "submission" / "tc_comp_predict_table.csv",
                       header=None, names=["report_date", "purchase", "redeem"])
     aug = pd.read_csv(M._env.PROCESSED / "daily.csv", parse_dates=["report_date"])
     aug = aug[(aug.report_date >= "2014-08-01") & (aug.report_date <= "2014-08-31")]
 
     print("\n9 月预测对比（日均，万元）")
-    for name, d in (("GBM 当前提交", gbm), ("SC 深度", sc)):
+    for name, d in (("当前提交", current), ("SC 深度", sc)):
         print(f"  {name:<12} 申购 {d.purchase.mean() / 1e6:6.0f}  赎回 {d.redeem.mean() / 1e6:6.0f}")
     print(f"  {'8 月实际':<12} 申购 {aug.purchase.mean() / 1e6:6.0f}  赎回 {aug.redeem.mean() / 1e6:6.0f}")
-    corr_p = np.corrcoef(gbm.purchase, sc.purchase)[0, 1]
-    corr_r = np.corrcoef(gbm.redeem, sc.redeem)[0, 1]
+    corr_p = np.corrcoef(current.purchase, sc.purchase)[0, 1]
+    corr_r = np.corrcoef(current.redeem, sc.redeem)[0, 1]
     print(f"\n两版逐日相关：申购 {corr_p:.3f}，赎回 {corr_r:.3f}")
 
     print("\n分周对比（万元/天）")
-    for name, d in (("GBM", gbm), ("SC ", sc)):
+    for name, d in (("当前提交", current), ("SC", sc)):
         dd = d.copy()
         dd["wd"] = pd.to_datetime(dd.report_date.astype(str)).dt.dayofweek
         wk = dd.groupby("wd")[["purchase", "redeem"]].mean() / 1e6
@@ -177,7 +177,7 @@ def main():
     (M._env.REPORTS / "sc_sep.json").write_text(json.dumps({
         "mean_wan": {"purchase": float(sc.purchase.mean() / 1e6),
                      "redeem": float(sc.redeem.mean() / 1e6)},
-        "corr_with_gbm": {"purchase": float(corr_p), "redeem": float(corr_r)},
+        "corr_with_submission": {"purchase": float(corr_p), "redeem": float(corr_r)},
         "inner_l1": float(best),
     }, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\n已写出 {path}")
@@ -188,14 +188,14 @@ def main():
     dates = pd.to_datetime(sc.report_date.astype(str))
     for ax, col, name, color in [(axes[0], "purchase", "申购", "#1f6fb2"),
                                  (axes[1], "redeem", "赎回", "#d1495b")]:
-        ax.plot(dates, gbm[col] / 1e6, "-o", ms=3.2, lw=1.4, color="#999999", label="GBM 当前提交")
+        ax.plot(dates, current[col] / 1e6, "-o", ms=3.2, lw=1.4, color="#999999", label="当前提交")
         ax.plot(dates, sc[col] / 1e6, "-s", ms=3.2, lw=1.5, color=color, label="SC 深度")
         ax.axhline(aug[col].mean() / 1e6, color="black", ls="--", lw=.9, label="8 月日均")
         ax.set_title(f"9 月{name}：两版对比（万元/天）", fontsize=11)
         ax.grid(alpha=.25, ls=":")
         ax.legend(fontsize=8)
         ax.tick_params(axis="x", rotation=45)
-    fig.suptitle("城市×余额档 iTransformer 的 9 月预测 vs 当前 GBM 提交", fontsize=13, y=1.0)
+    fig.suptitle("城市×余额档 iTransformer 的 9 月预测 vs 当前提交", fontsize=13, y=1.0)
     fig.tight_layout()
     fig_path = M._env.FIGS / "fig_sc_vs_gbm.png"
     fig.savefig(fig_path, dpi=130)
