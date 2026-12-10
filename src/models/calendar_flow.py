@@ -84,21 +84,26 @@ def _detrend(values: np.ndarray) -> np.ndarray:
     return values - local.to_numpy()
 
 
-def _calendar_fit(x: np.ndarray, log_amount: np.ndarray) -> np.ndarray:
-    """用历史窗口内的去趋势样本拟合带岭惩罚的 Huber 回归。"""
-    x = _detrend(x)
-    y = _detrend(log_amount)
-    weights = np.exp2((np.arange(len(x)) - len(x) + 1) / 90)
-    penalty = 0.7 * np.eye(x.shape[1])
+def _robust_fit(x, y, weights, penalty, cutoff, iterations, *, student=False):
     xtw = x.T * weights
     coef = np.linalg.solve(xtw @ x + penalty, xtw @ y)
     for j in range(y.shape[1]):
-        for _ in range(3):
+        for _ in range(iterations):
             error = np.abs(y[:, j] - x @ coef[:, j])
-            robust = np.minimum(1, 0.27 / np.maximum(error, 1e-8))
+            if student:
+                robust = 1 / (1 + (error / cutoff) ** 2)
+            else:
+                robust = np.minimum(1, cutoff / np.maximum(error, 1e-8))
             xtw = x.T * (weights * robust)
             coef[:, j] = np.linalg.solve(xtw @ x + penalty, xtw @ y[:, j])
     return coef
+
+
+def _calendar_fit(x: np.ndarray, log_amount: np.ndarray) -> np.ndarray:
+    """阶段 8 的去趋势 Huber 回归，保留线上 121 分版本的参数。"""
+    weights = np.exp2((np.arange(len(x)) - len(x) + 1) / 90)
+    return _robust_fit(_detrend(x), _detrend(log_amount), weights,
+                       0.7 * np.eye(x.shape[1]), 0.27, 3)
 
 
 def _trimmed_level(residual: np.ndarray, days: int) -> np.ndarray:
