@@ -1,5 +1,6 @@
 {
-  "model": "settlement_flow",
+  "model": "holiday_week",
+  "previous_candidate_commit": "01d0fb6",
   "online_reference_commit": "781b276",
   "online_reference_score": 135,
   "candidate_online_score": null,
@@ -18,21 +19,23 @@
     "three_fields_each_line": true
   },
   "summary": {
-    "purchase_total_wan": 7852.391077,
-    "purchase_mean_wan": 261.7463692333333,
+    "purchase_total_wan": 7860.363724,
+    "purchase_mean_wan": 262.0121241333333,
     "aug_purchase_mean_wan": 255.52752787096776,
     "raw_purchase_mean_wan": 239.59998953333334,
     "stage10_purchase_mean_wan": 256.41330983333336,
-    "purchase_vs_aug": 0.024337265789640794,
-    "redeem_total_wan": 8907.887105,
-    "redeem_mean_wan": 296.9295701666667,
+    "stage11_purchase_mean_wan": 261.7463692333333,
+    "purchase_vs_aug": 0.025377290331083602,
+    "redeem_total_wan": 8918.839984,
+    "redeem_mean_wan": 297.29466613333335,
     "aug_redeem_mean_wan": 250.66513487096773,
     "raw_redeem_mean_wan": 278.2406278,
     "stage10_redeem_mean_wan": 274.6147587,
-    "redeem_vs_aug": 0.18456669420545468
+    "stage11_redeem_mean_wan": 296.9295701666667,
+    "redeem_vs_aug": 0.18602320297303643
   },
-  "sha256_crlf": "5f4200cde67d6d83f555ecc56f7bb16f430626814f2787b3bd3fc0bace997d4f",
-  "sha256_lf": "ba2dd1f487b3bea1377438d5cd34e5f7cc5955a55320e30fa8ee3fec1c794897",
+  "sha256_crlf": "381b87460e791c08a42b1541d14d22332ee49caa479475bf89c98183149e0030",
+  "sha256_lf": "c9e4d739a637f2d98b789f3d3e82ac246be129f8f0da9dfe796e75872a5d9de3",
   "head": [
     {
       "report_date": 20140901,
@@ -58,8 +61,8 @@
     },
     {
       "report_date": 20140929,
-      "purchase": 299345051,
-      "redeem": 426723568
+      "purchase": 285381646,
+      "redeem": 405306370
     },
     {
       "report_date": 20140930,
