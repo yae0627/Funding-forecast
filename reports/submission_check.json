@@ -1,5 +1,6 @@
 {
-  "model": "score_flow",
+  "model": "flow_dynamics",
+  "previous_candidate_commit": "7925356",
   "as_of": "2014-08-31",
   "raw_variant": "calendar_flow/full (121/300)",
   "checks": {
@@ -15,51 +16,53 @@
     "three_fields_each_line": true
   },
   "summary": {
-    "purchase_total_wan": 7482.241672,
-    "purchase_mean_wan": 249.40805573333333,
+    "purchase_total_wan": 7692.399295,
+    "purchase_mean_wan": 256.41330983333336,
     "aug_purchase_mean_wan": 255.52752787096776,
     "raw_purchase_mean_wan": 239.59998953333334,
-    "purchase_vs_aug": -0.023948387043154717,
-    "redeem_total_wan": 8212.567546,
-    "redeem_mean_wan": 273.7522515333334,
+    "stage9_purchase_mean_wan": 249.40805573333333,
+    "purchase_vs_aug": 0.0034664835125430837,
+    "redeem_total_wan": 8238.442761,
+    "redeem_mean_wan": 274.6147587,
     "aug_redeem_mean_wan": 250.66513487096773,
     "raw_redeem_mean_wan": 278.2406278,
-    "redeem_vs_aug": 0.09210342185900688
+    "stage9_redeem_mean_wan": 273.7522515333334,
+    "redeem_vs_aug": 0.09554429594431046
   },
-  "sha256_crlf": "2106349eb801978b15e0ee23ecd5e58eb74ce4f8d2b9c5245328ed8d745a8767",
-  "sha256_lf": "949e306fbc60e66c520dfee3feac39f5023b060acb78c50147f148ba9f102005",
+  "sha256_crlf": "58e18100da9d0a29fc09ae1b6d99083010f02b4d6a309875df095b1976cf142c",
+  "sha256_lf": "4af5e7906cc1adef28a6579e728fb2b8206af50a87c36fcfe3a898313fb5abcb",
   "head": [
     {
       "report_date": 20140901,
-      "purchase": 392300766,
-      "redeem": 349511207
+      "purchase": 407783873,
+      "redeem": 358566742
     },
     {
       "report_date": 20140902,
-      "purchase": 314201800,
-      "redeem": 311323143
+      "purchase": 326098684,
+      "redeem": 315072865
     },
     {
       "report_date": 20140903,
-      "purchase": 334458488,
-      "redeem": 302733814
+      "purchase": 338613290,
+      "redeem": 308337110
     }
   ],
   "tail": [
     {
       "report_date": 20140928,
-      "purchase": 189437811,
-      "redeem": 253739896
+      "purchase": 193078631,
+      "redeem": 252769688
     },
     {
       "report_date": 20140929,
-      "purchase": 293700400,
-      "redeem": 392903315
+      "purchase": 299345051,
+      "redeem": 391691480
     },
     {
       "report_date": 20140930,
-      "purchase": 203848806,
-      "redeem": 268450628
+      "purchase": 209816284,
+      "redeem": 266653031
     }
   ]
 }

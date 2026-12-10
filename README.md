@@ -3,16 +3,17 @@
 天池练习赛「资金流入流出预测」：用余额宝 2013-07-01 ~ 2014-08-31 的用户申赎流水，
 预测 2014-09-01 ~ 2014-09-30 每天全平台的**申购总额**与**赎回总额**（30 行）。
 
-**阶段 9 候选已生成，天池实分待评。阶段 8 的正式提交实得 121/300。** 两版均在月初一次预测 30 天。资金流水重建后，121 分对照文件与历史提交的数值逐行相同。
+**当前推荐阶段 10 候选，线上得分待评。** 已有天池回执的是阶段 8 的 121/300。阶段 9（`7925356`）尚未提交，本轮直接与其预测文件比较。
 
-| 月初回测（线性代理积分，越高越好） | 3 月 | 4 月 | 5 月 | 6 月 | 7 月 | 8 月 |
+| 月初预测未来 30 天（线性代理积分） | 3 月 | 4 月 | 5 月 | 6 月 | 7 月 | 8 月 |
 |---|---:|---:|---:|---:|---:|---:|
-| 121 分版本 | 119.04 | 175.30 | 174.16 | 128.91 | 155.39 | **166.89** |
-| 本轮候选 | **124.72** | **181.35** | **176.65** | **138.74** | **160.51** | 166.61 |
+| 线上 121 分版本 | 119.04 | 175.30 | 174.16 | 128.91 | 155.39 | 166.89 |
+| 上一候选 | **124.72** | 181.35 | 176.65 | 138.74 | 160.51 | 166.61 |
+| 当前候选 | 124.69 | **187.29** | **181.22** | **140.19** | **180.28** | **170.35** |
 
-5 至 8 月平均线性代理积分从 156.34 升到 160.63，平方代理从 113.73 升到 117.38，加权相对误差从 0.1556 降到 0.1508。7、8 月数据在本轮用于诊断和修订。另五个错开月初的晚期窗口，线性代理均分从 155.08 变为 154.54。赛方未公布中间误差的精确映射，新版线上成绩以实际回执为准。[天池评估规则](https://tianchi.aliyun.com/competition/entrance/3/information?from=oldUrl)
+5 至 8 月四个月初平均从 160.63 升至 168.01，平方代理从 117.38 升至 127.36。增益主要来自 7 月。冻结参数后，另外五个错开起点的平均线性代理分从 154.12 升至 155.51，三次提高、两次下降。[逐窗口复核](reports/dynamics_backtest.json)
 
-[本轮推荐上传的 9 月 CSV](submission/tc_comp_predict_table.csv) · [121 分对照 CSV](submission/tc_comp_predict_table_raw.csv) · [逐窗口评估](reports/score_backtest.json) · [本轮实验日志](docs/work_log/阶段9_积分与事件校准.md) · [课程报告 PDF](docs/report/ml_report.pdf)
+[下载当前候选 CSV](submission/tc_comp_predict_table.csv) · [上一候选 CSV](https://github.com/yae0627/Funding-forecast/blob/7925356e67c096505dde67ca042d196b3722cce7/submission/tc_comp_predict_table.csv) · [121 分对照](submission/tc_comp_predict_table_raw.csv) · [本轮实验记录](docs/work_log/阶段10_资金周转与支付日.md) · [课程报告](docs/report/ml_report.pdf)
 
 ## 任务全景
 
@@ -28,6 +29,7 @@
 | **7 字段与分群** ✅ | 市场表关系、分群粒度、通道消融 | 分群单次 0.240 但方差大；[日志](docs/work_log/阶段7_分群实验.md) |
 | **8 日历回归** ✅ | 形状 × 水平 × 利率 × 存量分解 | 留出 0.1475，线上 **121/300**；[日志](docs/work_log/阶段8_日历回归模型.md) |
 | **9 积分与事件校准** | 月初申购、短假与季末调整 | [候选生成与回测记录](docs/work_log/阶段9_积分与事件校准.md) |
+| **10 资金周转与支付日** | 调整申购的支付日节奏，在赎回压力改变时用申赎比例修正预测 | [模型、实验与结果](docs/work_log/阶段10_资金周转与支付日.md) |
 
 ## 目录
 
@@ -71,6 +73,7 @@ python src/features/leak_check.py
 python -m unittest discover -s tests
 python src/models/evaluate_forecast.py
 python src/models/evaluate_score.py
+python src/models/evaluate_dynamics.py
 python src/submission/make_submission.py
 ```
 
@@ -141,7 +144,7 @@ $py = "C:\Users\11053\AppData\Local\Programs\Python\Python313\python.exe"
 & $py src\submission\make_submission.py
 ```
 
-正式文件包含 30 行无表头、无 BOM 的整数分。对照文件 `tc_comp_predict_table_raw.csv` 复现线上 121 分版本。本轮候选的逐日对照图为 `reports/figures/fig_score_submission.png`，格式检查为 `reports/submission_check.json`。阶段 4 的 LightGBM 提交可在 `1e27f47` 查看。[历史记录](docs/work_log/阶段4_提交.md)
+正式文件包含 30 行无表头、无 BOM 的整数分。对照文件 `tc_comp_predict_table_raw.csv` 复现线上 121 分版本。本轮与上一候选的逐日对照图为 `reports/figures/fig_dynamics_submission.png`，格式检查为 `reports/submission_check.json`。阶段 4 的 LightGBM 提交可在 `1e27f47` 查看。[历史记录](docs/work_log/阶段4_提交.md)
 
 ## 远程仓库
 
