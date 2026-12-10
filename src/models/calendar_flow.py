@@ -33,7 +33,7 @@ def _closed_gaps(closed: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return pos - previous_open - 1, next_open - pos - 1
 
 
-def _calendar(dates: pd.DatetimeIndex) -> np.ndarray:
+def _calendar(dates: pd.DatetimeIndex, *, include_quarter: bool = True) -> np.ndarray:
     # 补足两端的周末，使同一历史日期的特征与预测长度无关。
     padded = pd.date_range(dates[0] - pd.Timedelta(days=12),
                            dates[-1] + pd.Timedelta(days=12))
@@ -69,6 +69,9 @@ def _calendar(dates: pd.DatetimeIndex) -> np.ndarray:
     cols.extend([eve, edge, long_eve])
     for mask in (open_day, holiday):
         cols.extend([0.75 * near_long * mask * gap for gap in extra_gaps])
+
+    if not include_quarter:
+        return np.column_stack(cols).astype(float)
 
     quarter = dates.to_period("Q")
     left = (quarter.end_time.normalize() - dates).days

@@ -83,7 +83,7 @@ def main():
     expected = "949e306fbc60e66c520dfee3feac39f5023b060acb78c50147f148ba9f102005"
     result = {"stage9_reference_commit": "7925356", "stage9_sha256_lf": reference,
               "stage9_matches_archive": reference == expected, "stage9_online_score": None,
-              "stage10_online_score": None,
+              "stage10_online_score": 135, "stage10_score_source": "user-reported Tianchi result",
               "scoring": "Linear and quadratic proxies normalized to 300. Real scoring curve undisclosed.",
               "selection": "March-June and known July/August month starts informed selection. "
                            "Five offset origins evaluated after freezing; outcome dates overlap.",
