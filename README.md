@@ -21,7 +21,9 @@
 代理分与线上分数并不同向：阶段 11、12 的离线分更高，线上却分别回落 2 分和 3 分。
 [阶段 10 实验记录](docs/work_log/阶段10_资金周转与支付日.md)
 
-[135 分提交 CSV](submission/tc_comp_predict_table.csv) · [121 分对照](submission/tc_comp_predict_table_raw.csv) · [阶段 10 实验记录](docs/work_log/阶段10_资金周转与支付日.md) · [课程报告 PDF](docs/report/ml_report.pdf) · [提交自检](reports/submission_check.json)
+[135 分提交 CSV](submission/tc_comp_predict_table.csv) · [121 分对照](submission/tc_comp_predict_table_raw.csv) · [阶段 10 实验记录](docs/work_log/阶段10_资金周转与支付日.md) · [提交自检](reports/submission_check.json)
+
+> 课程实践报告已移除，后续重写；写作素材见 `docs/work_log/` 的 12 篇阶段日志。
 
 ## 任务全景
 
@@ -32,7 +34,7 @@
 | **2 特征工程** ✅ | 把结论落成日历、水平、事件特征；防泄漏 | `features_window.csv` + 15 项检查 |
 | **3 模型与验证** ✅ | 基线 vs LightGBM；水平过期问题 | 8 月验证 0.354 → 0.223 |
 | **4 30 天预测** ✅ | 原版自刷新与新日历模型滚动对照 | `submission/tc_comp_predict_table.csv` + 自检 |
-| **5 报告复盘** ✅ | 整理方法、实验、误差和 9 月预测 | [报告原稿](docs/report/ml_report.tex) 与 PDF |
+| **5 报告复盘** ⏳ | 整理方法、实验、误差和 9 月预测 | 报告待重写，素材见 `docs/work_log/` |
 | **6 深度探索** ✅ | 换表示（多变量/分群）能否超过 GBM | 结论：样本不足，负结果；[日志](docs/work_log/阶段5_深度模型探索_已回滚.md) |
 | **7 字段与分群** ✅ | 市场表关系、分群粒度、通道消融 | 分群单次 0.240 但方差大；[日志](docs/work_log/阶段7_分群实验.md) |
 | **8 日历回归** ✅ | 形状 × 水平 × 利率 × 存量分解 | 留出 0.1475，线上 **121/300**；[日志](docs/work_log/阶段8_日历回归模型.md) |
@@ -53,8 +55,8 @@ ML_exp/
 │  └─ processed/                  daily.csv、features_*.csv（脚本生成）
 ├─ docs/
 │  ├─ 课程材料（指导书、课上讲解、注册指南、报告模板 zip）
-│  ├─ work_log/                   每个阶段的工作日志
-│  └─ report/                     本次课程实践报告（LaTeX + PDF）
+│  ├─ latex_template/             课程提供的报告模板
+│  └─ work_log/                   12 篇阶段工作日志（报告素材）
 ├─ submission/                    9 月提交文件
 ├─ reports/                       figures/ + 各阶段指标 json
 ├─ src/
