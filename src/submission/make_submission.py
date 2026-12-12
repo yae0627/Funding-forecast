@@ -15,7 +15,7 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import pandas as pd
 from models.calendar_flow import TARGETS, load_history
-from models.holiday_week import forecast_versions
+from models.cashflow_profile import forecast_versions
 
 SUB_DIR = _env.ROOT / "submission"
 START = pd.Timestamp("2014-09-01")
@@ -32,9 +32,9 @@ def main() -> None:
     hist = history.loc[history.index < START]
     versions = forecast_versions(hist, START)
     raw = submission_table(versions["stage8_online121"])
-    previous = submission_table(versions["stage11_candidate"])
+    previous = submission_table(versions["stage12_online131"])
     online = submission_table(versions["stage10_online135"])
-    sub = submission_table(versions["stage12_candidate"])
+    sub = submission_table(versions["candidate"])
     payload = sub.to_csv(index=False, header=False, lineterminator="\r\n").encode("ascii")
     lines = payload.splitlines()
     recent = hist[TARGETS].tail(90).median()
@@ -65,10 +65,11 @@ def main() -> None:
         summary[f"aug_{col}_mean_wan"] = float(august[col] / 1e6)
         summary[f"raw_{col}_mean_wan"] = float(raw[col].mean() / 1e6)
         summary[f"stage10_{col}_mean_wan"] = float(online[col].mean() / 1e6)
-        summary[f"stage11_{col}_mean_wan"] = float(previous[col].mean() / 1e6)
+        summary[f"stage12_{col}_mean_wan"] = float(previous[col].mean() / 1e6)
         summary[f"{col}_vs_aug"] = float(sub[col].mean() / august[col] - 1)
     report = {
-        "model": "holiday_week", "previous_candidate_commit": "01d0fb6", "online_reference_commit": "781b276",
+        "model": "cashflow_profile", "previous_candidate_commit": "e776a61",
+        "previous_candidate_score": 131, "online_reference_commit": "781b276",
         "online_reference_score": 135, "candidate_online_score": None,
         "as_of": str(hist.index[-1].date()),
         "raw_variant": "calendar_flow/full (121/300)", "checks": checks, "summary": summary,
@@ -80,7 +81,8 @@ def main() -> None:
     _env.use_cjk_font()
     fig, axes = plt.subplots(2, 1, figsize=(9, 6), sharex=True)
     for ax, col, label, color in zip(axes, TARGETS, ["申购", "赎回"], ["#156577", "#a14d34"]):
-        ax.plot(dates, previous[col] / 1e6, "--", color="#777777", label="上一版 01d0fb6")
+        ax.plot(dates, previous[col] / 1e6, "--", color="#a1a1a1", label="上版 131 分")
+        ax.plot(dates, online[col] / 1e6, color="#465d89", lw=1.4, label="历史最佳 135 分")
         ax.plot(dates, sub[col] / 1e6, "-o", ms=3, color=color, label="本轮候选")
         ax.axhline(august[col] / 1e6, color="#555555", ls=":", label="8 月实际日均")
         ax.axvspan(pd.Timestamp("2014-09-06"), pd.Timestamp("2014-09-08"), color="#eadfbe", alpha=.5)
@@ -90,7 +92,7 @@ def main() -> None:
     axes[-1].xaxis.set_major_locator(mdates.DayLocator(bymonthday=[1, 5, 10, 15, 20, 25, 30]))
     axes[-1].xaxis.set_major_formatter(mdates.DateFormatter("%m-%d"))
     axes[0].set_title("2014 年 9 月资金预测（阴影为中秋假期）", loc="left")
-    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncols=3,
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncols=4,
                frameon=False, fontsize=9)
     fig.tight_layout(rect=(0, .05, 1, 1))
 
@@ -98,7 +100,7 @@ def main() -> None:
     SUB_DIR.mkdir(exist_ok=True)
     with TemporaryDirectory(dir=SUB_DIR) as tmp:
         stage = Path(tmp)
-        fig.savefig(stage / "fig_holiday_week_submission.png", dpi=140)
+        fig.savefig(stage / "fig_profile_submission.png", dpi=140)
         plt.close(fig)
         (stage / "submission_check.json").write_text(
             json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -107,7 +109,7 @@ def main() -> None:
         (stage / "tc_comp_predict_table.csv").write_bytes(payload)
         if (stage / "tc_comp_predict_table.csv").read_bytes() != payload:
             raise OSError("暂存提交文件与已校验的 CSV 字节不一致")
-        for dest in [_env.FIGS / "fig_holiday_week_submission.png", _env.REPORTS / "submission_check.json",
+        for dest in [_env.FIGS / "fig_profile_submission.png", _env.REPORTS / "submission_check.json",
                      SUB_DIR / "tc_comp_predict_table_raw.csv", SUB_DIR / "tc_comp_predict_table.csv"]:
             (stage / dest.name).replace(dest)
     print(f"{len(checks)} 项检查通过，已写出 {SUB_DIR / 'tc_comp_predict_table.csv'}")

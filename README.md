@@ -3,17 +3,17 @@
 天池练习赛「资金流入流出预测」：用余额宝 2013-07-01 ~ 2014-08-31 的用户申赎流水，
 预测 2014-09-01 ~ 2014-09-30 每天全平台的**申购总额**与**赎回总额**（30 行）。
 
-**天池已确认的最高分为 135/300**，对应阶段 10 的 `781b276`。用户确认阶段 11（`01d0fb6`）尚未提交。阶段 12 在历史整月回测中平均得分更高，九月文件相对阶段 11 有四行变化，实分待评。
+**已知天池最高分为 135/300。** 用户反馈阶段 12（`e776a61`）为 **131/300**。本轮重新从 135 分版出发，分别估计消费和转出，结合近期净流入控制季末调整。阶段 13 的九月文件已生成，实分待评。
 
-| 月初预测未来 30 天，线性代理分 | 3 月 | 4 月 | 5 月 | 6 月 | 7 月 | 8 月 | 平均 |
+| 每月 1 日预测未来 30 天，线性代理分 | 3 月 | 4 月 | 5 月 | 6 月 | 7 月 | 8 月 | 4 至 8 月均值 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 线上 135 分版 | 124.69 | 187.29 | 181.22 | 140.18 | 180.28 | 170.35 | 164.00 |
-| 阶段 11 | 137.24 | 187.29 | 182.09 | 154.65 | 181.44 | 174.41 | 169.52 |
-| 阶段 12 | **163.90** | **188.78** | **182.09** | **156.78** | **181.44** | **174.41** | **174.57** |
+| 阶段 10，线上 135 | 124.69 | 187.29 | 181.22 | 140.18 | 180.28 | 170.35 | 171.87 |
+| 阶段 12，线上 131 | **163.90** | 188.78 | 182.09 | 156.78 | **181.44** | 174.41 | 176.70 |
+| 阶段 13 | 151.70 | **204.51** | **200.41** | **158.65** | 180.30 | **178.95** | **184.56** |
 
-主要增益来自高速扩张后的 3 月转折。单看 4 至 8 月，月初平均提高 0.72 个线性代理分。九月的改动集中在中秋复工和国庆前最后一个工作周。去年九月三个起点的历史回放均有下降，九月线上涨幅仍不确定。[本轮记录](docs/work_log/阶段12_增长转折与长假交易周.md) · [245 个连续起点的回测](reports/holiday_week_daily.csv)
+4 至 8 月的加权平均绝对相对误差由 135 分版的 13.76% 和 131 分版的 13.15% 降至 12.22%。3 月仍处于规模快速变化期，本轮低于阶段 12。回测覆盖的历史月份已参与选型，各项代理分只用于比较。九月实分须由天池评测确认。[分组复核](reports/profile_backtest.json) · [逐日起点](reports/profile_daily.csv) · [按用户分组重训](reports/profile_panels.csv)
 
-[下载本轮 CSV](submission/tc_comp_predict_table.csv) · [阶段 11 原文件](https://github.com/yae0627/Funding-forecast/blob/01d0fb6bede4dad3fefce47dc95c542d148c5128/submission/tc_comp_predict_table.csv) · [135 分原文件](https://github.com/yae0627/Funding-forecast/blob/781b276f24a22c1e6c9b34880864950e09b09f79/submission/tc_comp_predict_table.csv) · [课程报告](docs/report/ml_report.pdf)
+[本轮 CSV](submission/tc_comp_predict_table.csv) · [135 分原文件](https://github.com/yae0627/Funding-forecast/blob/781b276f24a22c1e6c9b34880864950e09b09f79/submission/tc_comp_predict_table.csv) · [131 分原文件](https://github.com/yae0627/Funding-forecast/blob/e776a61d871558a46fd92c6a83494535b21301b3/submission/tc_comp_predict_table.csv) · [实验记录](docs/work_log/阶段13_申赎分项与季末校准.md) · [课程报告](docs/report/ml_report.pdf)
 
 ## 任务全景
 
@@ -31,7 +31,8 @@
 | **9 积分与事件校准** | 月初申购、短假与季末调整 | [候选生成与回测记录](docs/work_log/阶段9_积分与事件校准.md) |
 | **10 资金周转与支付日** | 天池 **135/300**，按赎回压力校准申赎比 | [模型、实验与结果](docs/work_log/阶段10_资金周转与支付日.md) |
 | **11 季末赎回与支付日** | 按工作日对齐季度轨迹，用转出和消费校准赎回形状 | [模型、对照和复核](docs/work_log/阶段11_季末赎回与支付日.md) |
-| **12 增长转折与长假交易周** | 按余额增速和长假前后的交易周位置校准 | [模型选择和逐日复核](docs/work_log/阶段12_增长转折与长假交易周.md) |
+| **12 增长转折与长假交易周** | 天池 **131/300**，按余额增速和长假交易周位置校准 | [模型选择和逐日复核](docs/work_log/阶段12_增长转折与长假交易周.md) |
+| **13 申赎分项与季末校准** | 以 135 分版为基线，检验短假、消费和转出 | [方法和结果](docs/work_log/阶段13_申赎分项与季末校准.md) |
 
 ## 目录
 
@@ -79,6 +80,8 @@ python src/models/evaluate_dynamics.py
 python src/models/evaluate_settlement.py
 python src/models/evaluate_holiday_week.py
 python src/models/evaluate_holiday_week.py --panels
+python src/models/evaluate_profile.py
+python src/models/evaluate_profile.py --panels
 python src/submission/make_submission.py
 ```
 
@@ -149,7 +152,7 @@ $py = "C:\Users\11053\AppData\Local\Programs\Python\Python313\python.exe"
 & $py src\submission\make_submission.py
 ```
 
-正式文件包含 30 行无表头、无 BOM 的整数分。对照文件 `tc_comp_predict_table_raw.csv` 复现线上 121 分版本。本轮与阶段 11 的对照图为 `reports/figures/fig_holiday_week_submission.png`，格式检查为 `reports/submission_check.json`。阶段 4 的 LightGBM 提交可在 `1e27f47` 查看。[历史记录](docs/work_log/阶段4_提交.md)
+正式文件包含 30 行无表头、无 BOM 的整数分。对照文件 `tc_comp_predict_table_raw.csv` 复现线上 121 分版本。本轮与 135 分及 131 分版本的对照图为 `reports/figures/fig_profile_submission.png`，格式检查为 `reports/submission_check.json`。阶段 4 的 LightGBM 提交可在 `1e27f47` 查看。[历史记录](docs/work_log/阶段4_提交.md)
 
 ## 远程仓库
 

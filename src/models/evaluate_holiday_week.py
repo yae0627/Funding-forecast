@@ -63,7 +63,8 @@ def main():
     hashes = {name: digest(sept[name]) for name in MODELS}
     if any(hashes[m] != expected for m, expected in archived.items()):
         raise ValueError("历史提交未能逐字节复现")
-    report = {"online_scores": {"stage10_online135": 135, BASE: None, NEW: None},
+    report = {"online_scores": {"stage10_online135": 135, BASE: None, NEW: 131},
+              "stage12_score_source": "User-reported Tianchi result for e776a61.",
               "stage11_status": "User confirmed 01d0fb6 was not submitted to Tianchi.",
               "csv_sha256_lf": hashes,
               "selection": "A broader account model lost August after its parameters were frozen. "
