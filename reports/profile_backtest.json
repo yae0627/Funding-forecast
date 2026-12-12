@@ -2,9 +2,9 @@
   "online_scores": {
     "stage10_online135": 135,
     "stage12_online131": 131,
-    "candidate": null
+    "candidate": 120
   },
-  "source": "Tianchi scores reported by the user for 781b276 and e776a61.",
+  "source": "Tianchi scores reported by the user for 781b276, e776a61 and 8e1375d.",
   "csv_sha256_lf": {
     "stage10_online135": "4af5e7906cc1adef28a6579e728fb2b8206af50a87c36fcfe3a898313fb5abcb",
     "stage12_online131": "c9e4d739a637f2d98b789f3d3e82ac246be129f8f0da9dfe796e75872a5d9de3",

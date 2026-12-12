@@ -1,4 +1,4 @@
-"""生成 2014 年 9 月全平台预测、日历对照、格式自检和预测图。"""
+"""重建天池已得 135 分的提交，并在写出前核对存档摘要。"""
 from __future__ import annotations
 
 import hashlib
@@ -15,10 +15,11 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import pandas as pd
 from models.calendar_flow import TARGETS, load_history
-from models.cashflow_profile import forecast_versions
+from models.flow_dynamics import forecast_versions
 
 SUB_DIR = _env.ROOT / "submission"
 START = pd.Timestamp("2014-09-01")
+ARCHIVE_SHA256 = "4af5e7906cc1adef28a6579e728fb2b8206af50a87c36fcfe3a898313fb5abcb"
 
 
 def submission_table(pred: pd.DataFrame) -> pd.DataFrame:
@@ -32,14 +33,15 @@ def main() -> None:
     hist = history.loc[history.index < START]
     versions = forecast_versions(hist, START)
     raw = submission_table(versions["stage8_online121"])
-    previous = submission_table(versions["stage12_online131"])
-    online = submission_table(versions["stage10_online135"])
-    sub = submission_table(versions["candidate"])
+    previous = submission_table(versions["stage9_7925356"])
+    sub = submission_table(versions["stage10_candidate"])
     payload = sub.to_csv(index=False, header=False, lineterminator="\r\n").encode("ascii")
+    canonical_hash = hashlib.sha256(payload.replace(b"\r\n", b"\n")).hexdigest()
     lines = payload.splitlines()
     recent = hist[TARGETS].tail(90).median()
     dates = pd.to_datetime(sub.report_date.astype(str), format="%Y%m%d")
     checks = {
+        "matches_online_135": canonical_hash == ARCHIVE_SHA256,
         "rows_30": len(sub) == 30,
         "date_contiguous": pd.DatetimeIndex(dates).equals(pd.date_range(START, periods=30)),
         "no_nan": bool(sub.notna().all().all()),
@@ -64,26 +66,23 @@ def main() -> None:
         summary[f"{col}_mean_wan"] = float(sub[col].mean() / 1e6)
         summary[f"aug_{col}_mean_wan"] = float(august[col] / 1e6)
         summary[f"raw_{col}_mean_wan"] = float(raw[col].mean() / 1e6)
-        summary[f"stage10_{col}_mean_wan"] = float(online[col].mean() / 1e6)
-        summary[f"stage12_{col}_mean_wan"] = float(previous[col].mean() / 1e6)
+        summary[f"stage9_{col}_mean_wan"] = float(previous[col].mean() / 1e6)
         summary[f"{col}_vs_aug"] = float(sub[col].mean() / august[col] - 1)
     report = {
-        "model": "cashflow_profile", "previous_candidate_commit": "e776a61",
-        "previous_candidate_score": 131, "online_reference_commit": "781b276",
-        "online_reference_score": 135, "candidate_online_score": None,
+        "model": "flow_dynamics", "commit": "781b276", "online_score": 135,
+        "score_source": "User-reported Tianchi score", "previous_candidate_commit": "7925356",
         "as_of": str(hist.index[-1].date()),
         "raw_variant": "calendar_flow/full (121/300)", "checks": checks, "summary": summary,
         "sha256_crlf": hashlib.sha256(payload).hexdigest(),
-        "sha256_lf": hashlib.sha256(payload.replace(b"\r\n", b"\n")).hexdigest(),
+        "sha256_lf": canonical_hash,
         "head": sub.head(3).to_dict("records"), "tail": sub.tail(3).to_dict("records"),
     }
 
     _env.use_cjk_font()
     fig, axes = plt.subplots(2, 1, figsize=(9, 6), sharex=True)
     for ax, col, label, color in zip(axes, TARGETS, ["申购", "赎回"], ["#156577", "#a14d34"]):
-        ax.plot(dates, previous[col] / 1e6, "--", color="#a1a1a1", label="上版 131 分")
-        ax.plot(dates, online[col] / 1e6, color="#465d89", lw=1.4, label="历史最佳 135 分")
-        ax.plot(dates, sub[col] / 1e6, "-o", ms=3, color=color, label="本轮候选")
+        ax.plot(dates, previous[col] / 1e6, "--", color="#777777", label="阶段 9 · 7925356")
+        ax.plot(dates, sub[col] / 1e6, "-o", ms=3, color=color, label="阶段 10 · 天池 135 分")
         ax.axhline(august[col] / 1e6, color="#555555", ls=":", label="8 月实际日均")
         ax.axvspan(pd.Timestamp("2014-09-06"), pd.Timestamp("2014-09-08"), color="#eadfbe", alpha=.5)
         ax.set_ylabel(f"{label}（万元）")
@@ -92,7 +91,7 @@ def main() -> None:
     axes[-1].xaxis.set_major_locator(mdates.DayLocator(bymonthday=[1, 5, 10, 15, 20, 25, 30]))
     axes[-1].xaxis.set_major_formatter(mdates.DateFormatter("%m-%d"))
     axes[0].set_title("2014 年 9 月资金预测（阴影为中秋假期）", loc="left")
-    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncols=4,
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncols=3,
                frameon=False, fontsize=9)
     fig.tight_layout(rect=(0, .05, 1, 1))
 
@@ -100,7 +99,7 @@ def main() -> None:
     SUB_DIR.mkdir(exist_ok=True)
     with TemporaryDirectory(dir=SUB_DIR) as tmp:
         stage = Path(tmp)
-        fig.savefig(stage / "fig_profile_submission.png", dpi=140)
+        fig.savefig(stage / "fig_dynamics_submission.png", dpi=140)
         plt.close(fig)
         (stage / "submission_check.json").write_text(
             json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -109,7 +108,7 @@ def main() -> None:
         (stage / "tc_comp_predict_table.csv").write_bytes(payload)
         if (stage / "tc_comp_predict_table.csv").read_bytes() != payload:
             raise OSError("暂存提交文件与已校验的 CSV 字节不一致")
-        for dest in [_env.FIGS / "fig_profile_submission.png", _env.REPORTS / "submission_check.json",
+        for dest in [_env.FIGS / "fig_dynamics_submission.png", _env.REPORTS / "submission_check.json",
                      SUB_DIR / "tc_comp_predict_table_raw.csv", SUB_DIR / "tc_comp_predict_table.csv"]:
             (stage / dest.name).replace(dest)
     print(f"{len(checks)} 项检查通过，已写出 {SUB_DIR / 'tc_comp_predict_table.csv'}")

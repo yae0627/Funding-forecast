@@ -80,8 +80,8 @@ def main():
         subset = group if group == "short_holiday_days" else "all"
         results[group] = summarize(rows[(rows.subset == subset) & rows.origin.isin(dates)])
     report = {
-        "online_scores": {BEST: 135, LAST: 131, CANDIDATE: None},
-        "source": "Tianchi scores reported by the user for 781b276 and e776a61.",
+        "online_scores": {BEST: 135, LAST: 131, CANDIDATE: 120},
+        "source": "Tianchi scores reported by the user for 781b276, e776a61 and 8e1375d.",
         "csv_sha256_lf": hashes,
         "validation": "All dates are historical diagnostics. April-August and prior submissions informed "
                       "model selection. Overlapping windows reuse outcomes. Both scoring curves are proxies.",
