@@ -1,0 +1,12 @@
+{
+  "as_of": "2014-08-31",
+  "rows": 30,
+  "sha256_crlf": "bad43eff45fd1a58c7cc483cc1cf69abdb3edda30591bc50a21fb51608776bfe",
+  "sha256_lf": "0f9bde5140fb251ce40d853e7b42ff85e070e990200c66d2c9082c0949fa0bb6",
+  "online_score": null,
+  "mean_wan": {
+    "purchase": 271.07372114658324,
+    "redeem": 260.30152417882573
+  },
+  "reference_method": "https://github.com/wonder37-debug/fund-flow-forecast/tree/5d8150a5db413a9e5b06e03cbe3b2fcd5e3dedbe"
+}

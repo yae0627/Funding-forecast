@@ -1,0 +1,8 @@
+# Experiment environment, CPython 3.11. Install the CPU build of PyTorch as shown in README.md.
+numpy==2.2.6
+pandas==2.2.3
+scipy==1.15.3
+scikit-learn==1.7.2
+matplotlib==3.10.8
+catboost==1.2.8
+lightgbm==4.6.0

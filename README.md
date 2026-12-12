@@ -1,4 +1,8 @@
-# 资金流入流出预测 · 机器学习课程实践
+# 资金流入流出预测 · CAHE 独立重训实验
+
+**本分支的实验文件为 [experiments/cahe/tc_comp_predict_table.csv](experiments/cahe/tc_comp_predict_table.csv)**，九月天池实分待评。重新训练使用独立的 Python 3.11 环境。下方主项目的 `submission/` 路径保留 135 分版。[实验复现、数据截止日和结果说明](experiments/cahe/README.md)
+
+## 主项目及历史结果
 
 天池练习赛「资金流入流出预测」：用余额宝 2013-07-01 ~ 2014-08-31 的用户申赎流水，
 预测 2014-09-01 ~ 2014-09-30 每天全平台的**申购总额**与**赎回总额**（30 行）。
